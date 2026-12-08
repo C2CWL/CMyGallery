@@ -259,4 +259,52 @@ class VaultDecryptCacheTest {
         assertNotEquals(fileA.name, h2.file.name)
         h2.release()
     }
+    @Test
+    fun vaultClosePurgesIdlePreviewsAndLetsOpenConsumerFinish() {
+        val cache = newCache()
+        val idle = cache.acquire(encFile("idle.enc"), materialize = fakeMaterialize())
+        val active = cache.acquire(encFile("active.enc"), materialize = fakeMaterialize())
+        val orphan = File(dir, "orphan.bin").apply { writeText("old preview") }
+        idle.release()
+
+        assertEquals(2, cache.purgeOnVaultClose())
+        assertFalse(idle.file.exists())
+        assertFalse(orphan.exists())
+        assertTrue(active.file.exists())
+
+        active.release()
+        assertFalse(active.file.exists())
+    }
+
+    @Test
+    fun vaultCloseDoesNotDeleteInFlightOutputAndRetiresItAfterRelease() {
+        val cache = newCache()
+        val source = encFile("active.enc")
+        val started = CountDownLatch(1)
+        val finish = CountDownLatch(1)
+        var handle: VaultDecryptCache.Handle? = null
+        val job = thread {
+            handle = cache.acquire(source) { key ->
+                val part = File(dir, "$key.part").apply { writeText("preview") }
+                started.countDown()
+                check(finish.await(5, TimeUnit.SECONDS))
+                val out = File(dir, "$key.bin")
+                check(part.renameTo(out))
+                out to "video/mp4"
+            }
+        }
+        try {
+            assertTrue(started.await(5, TimeUnit.SECONDS))
+            assertEquals(0, cache.purgeOnVaultClose())
+            assertTrue(dir.listFiles().orEmpty().any { it.extension == "part" })
+        } finally {
+            finish.countDown()
+            job.join(5_000)
+        }
+        val opened = checkNotNull(handle)
+        assertTrue(opened.file.exists())
+        opened.release()
+        assertFalse(opened.file.exists())
+    }
+
 }

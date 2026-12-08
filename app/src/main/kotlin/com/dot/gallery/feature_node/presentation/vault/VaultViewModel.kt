@@ -116,10 +116,9 @@ open class VaultViewModel @Inject constructor(
     )
 
     override fun onCleared() {
-        // Free decrypted vault temps when leaving the vault (#1282) — the periodic worker
-        // covers stragglers, but there's no reason to keep plaintext alive while the user
-        // browses the plain library.
-        Thread { VaultDecryptStore.sweep(appContext) }.start()
+        // Remove unused decrypted previews at once. Active players finish with their own
+        // borrowed handles; their plaintext is retired as soon as they release them.
+        Thread { VaultDecryptStore.onVaultClosed(appContext) }.start()
         super.onCleared()
     }
 
