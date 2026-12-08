@@ -178,7 +178,7 @@ fun IgnoredContent(
                             
                             AlbumPreference(
                                 title = blacklistedAlbum.label
-                                    ?: blacklistedAlbum.matchedAlbums.firstOrNull() ?: stringResource(R.string.album_name_unknown),
+                                    ?: blacklistedAlbum.matchedAlbums.firstOrNull() ?: resources.getString(R.string.album_name_unknown),
                                 summary = if (isWildcard) {
                                     resources.getString(
                                         R.string.wildcard_summary_first,
