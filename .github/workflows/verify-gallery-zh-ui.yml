@@ -14,9 +14,9 @@ jobs:
         run: |
           set -euo pipefail
           git init .
-          git fetch --no-tags --depth=1 https://github.com/C2CWL/CMyGallery.git ed072218bb7efa543bdf74bfbb8c68c275efd34c
+          git fetch --no-tags --depth=1 https://github.com/C2CWL/CMyGallery.git a1d023669db1b47a14d98796f7a976f403807124
           git checkout --detach FETCH_HEAD
-          test "$(git rev-parse HEAD)" = ed072218bb7efa543bdf74bfbb8c68c275efd34c
+          test "$(git rev-parse HEAD)" = a1d023669db1b47a14d98796f7a976f403807124
       - name: Configure Android and Java
         run: |
           set -euo pipefail
