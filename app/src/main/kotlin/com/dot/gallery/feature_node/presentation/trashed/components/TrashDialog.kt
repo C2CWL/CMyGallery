@@ -80,7 +80,9 @@ import com.dot.gallery.feature_node.presentation.util.AppBottomSheetState
 import com.dot.gallery.feature_node.presentation.util.GlideInvalidation
 import com.dot.gallery.feature_node.presentation.util.rememberFeedbackManager
 import com.dot.gallery.ui.theme.Shapes
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalGlideComposeApi::class)
 @Composable
@@ -128,8 +130,11 @@ fun <T : Media> TrashDialog(
     val confirmItems: suspend (List<Media>) -> Unit = { items ->
         resolvedItemCount = items.size
         confirmed = true
-        onConfirm.invoke(items)
-        appBottomSheetState.hide()
+        try {
+            onConfirm.invoke(items)
+        } finally {
+            withContext(NonCancellable) { appBottomSheetState.hide() }
+        }
     }
 
     val requireConfirmation by rememberTrashConfirmationEnabled()
@@ -137,9 +142,11 @@ fun <T : Media> TrashDialog(
         // `!confirmed` matters: saving a scope default flips askScope mid-flight,
         // which relaunches this effect while the hide animation still reports
         // the sheet visible — without the guard the confirm would fire twice.
-        if (appBottomSheetState.isVisible && !requireConfirmation &&
-            action == TRASH && !askScope && !confirmed
-        ) {
+        if (!appBottomSheetState.isVisible) {
+            confirmed = false
+            resolvedItemCount = 0
+            setScopeAsDefault = false
+        } else if (!requireConfirmation && action == TRASH && !askScope && !confirmed) {
             confirmItems(resolvedItems())
         }
     }
@@ -152,11 +159,6 @@ fun <T : Media> TrashDialog(
         }
     }
     if (appBottomSheetState.isVisible && (requireConfirmation || action != TRASH || askScope)) {
-        LaunchedEffect(appBottomSheetState.isVisible) {
-            confirmed = false
-            resolvedItemCount = 0
-            setScopeAsDefault = false
-        }
         ModalBottomSheet(
             sheetState = appBottomSheetState.sheetState,
             onDismissRequest = {

@@ -343,10 +343,7 @@ suspend fun <T : Media> Context.shareMedia(media: T) {
 }
 
 suspend fun <T : Media> Context.shareMedia(mediaList: List<T>) {
-    val mimeTypes =
-        if (mediaList.find { it.duration != null } != null) {
-            if (mediaList.find { it.duration == null } != null) "video/*,image/*" else "video/*"
-        } else "image/*"
+    val mimeTypes = shareMimeType(mediaList.map { it.mimeType })
 
     val uris = withContext(Dispatchers.IO) {
         mediaList.map { resolveShareableUri(it) }
@@ -436,10 +433,7 @@ suspend fun <T : Media> Context.shareMediaWithVaultSupport(
         }
         
         if (shareStreams.isNotEmpty()) {
-            // Determine appropriate mime type
-            val mimeTypes = if (mediaList.find { it.duration != null } != null) {
-                if (mediaList.find { it.duration == null } != null) "video/*,image/*" else "video/*"
-            } else "image/*"
+            val mimeTypes = shareMimeType(mediaList.map { it.mimeType })
             
             withContext(Dispatchers.Main) {
                 val shareBuilder = ShareCompat

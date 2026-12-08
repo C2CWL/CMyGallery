@@ -215,7 +215,7 @@ suspend fun <T : Media> mapMediaToItem(
     val pagerMediaList = if (groupSimilarMedia) ArrayList<T>(data.size) else mutableListOf()
     val mediaGroupsMap = if (groupSimilarMedia) HashMap<Long, List<T>>() else mutableMapOf()
 
-    // DateGrouper pre-computes locale, todayStartMillis, and currentYear once,
+    // DateGrouper pre-computes the current calendar date once,
     // then reuses a single Calendar per item instead of allocating 4 new ones.
     val dateGrouper = if (!groupByMonth && !groupByYear) DateGrouper(
         format = defaultDateFormat,

@@ -181,11 +181,12 @@ class MediaCopyWorker @AssistedInject constructor(
                 } else {
                     cr.getType(src) ?: return@withContext null
                 }
-                val displayName = if (isCloudUri) {
-                    labelHint ?: src.pathSegments.firstOrNull()?.take(12) ?: "cloud_media"
-                } else {
-                    src.lastPathSegment ?: "media"
-                }
+                val displayName = labelHint?.takeIf { it.isNotBlank() }
+                    ?: if (isCloudUri) {
+                        src.pathSegments.firstOrNull()?.take(12) ?: "cloud_media"
+                    } else {
+                        src.lastPathSegment ?: "media"
+                    }
                 val isVideo = mediaType.startsWith("video")
                 val sourceDateModified = if (isCloudUri) 0L else cr.mediaDateModified(src)
                 val sourceSize = if (isCloudUri) -1L else cr.mediaSize(src)
