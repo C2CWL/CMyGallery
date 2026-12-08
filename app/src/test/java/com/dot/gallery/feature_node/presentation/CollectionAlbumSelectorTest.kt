@@ -20,5 +20,9 @@ class CollectionAlbumSelectorTest {
         assertFalse(isSelectableCollectionAlbumId(computedCloudAlbumId))
         assertTrue(isSelectableCollectionAlbumId(0L))
         assertTrue(isSelectableCollectionAlbumId(42L))
+        assertTrue(isSelectableCollectionAlbumId(-123456789L))
+        for (synthetic in listOf(-1L, -99L, -200L, -300L, -500L, -601L, -604L, -1000L)) {
+            assertFalse(isSelectableCollectionAlbumId(synthetic))
+        }
     }
 }

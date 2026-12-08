@@ -13,6 +13,7 @@ import androidx.core.os.ConfigurationCompat
 import kotlinx.parcelize.Parcelize
 import java.text.ParseException
 import java.text.SimpleDateFormat
+import java.time.Instant
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -145,7 +146,7 @@ fun Long.getMediaAppBarDate(
     val locale = ComposeLocale.getCurrentAndroid()
     val mediaDate = Calendar.getInstance(locale)
     mediaDate.timeInMillis = this * 1000L
-    return if (mediaDate.get(Calendar.YEAR) < Calendar.getInstance(locale).get(Calendar.YEAR)) {
+    return if (mediaDate.get(Calendar.YEAR) != Calendar.getInstance(locale).get(Calendar.YEAR)) {
         DateFormat.format(extendedFormat, mediaDate).toString()
     } else {
         DateFormat.format(format, mediaDate).toString()
@@ -165,35 +166,15 @@ fun Long.getDate(
     val mediaDate = Calendar.getInstance(locale)
     mediaDate.timeInMillis = this * 1000L
 
-    // Use calendar-day difference (truncate to start of day) to avoid
-    // grouping artifacts at day boundaries. Raw time division caused
-    // photos from the same calendar day to land in different groups
-    // when their hour-of-day differences straddled a rounding boundary.
-    val currentDayStart = Calendar.getInstance(locale).apply {
-        timeInMillis = currentDate.timeInMillis
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    val mediaDayStart = Calendar.getInstance(locale).apply {
-        timeInMillis = mediaDate.timeInMillis
-        set(Calendar.HOUR_OF_DAY, 0)
-        set(Calendar.MINUTE, 0)
-        set(Calendar.SECOND, 0)
-        set(Calendar.MILLISECOND, 0)
-    }
-    val daysDifference = ((currentDayStart.timeInMillis - mediaDayStart.timeInMillis) / (24 * 60 * 60 * 1000L)).toInt()
-
-    return when {
-        daysDifference <= 0 -> stringToday
-        daysDifference == 1 -> stringYesterday
-        daysDifference in 2..6 -> DateFormat.format(weeklyFormat, mediaDate).toString()
-        else -> {
-            if (currentDate.get(Calendar.YEAR) > mediaDate.get(Calendar.YEAR)) {
-                DateFormat.format(extendedFormat, mediaDate).toString()
-            } else DateFormat.format(format, mediaDate).toString()
-        }
+    val zone = mediaDate.timeZone.toZoneId()
+    val today = Instant.ofEpochMilli(currentDate.timeInMillis).atZone(zone).toLocalDate()
+    val mediaDay = Instant.ofEpochMilli(mediaDate.timeInMillis).atZone(zone).toLocalDate()
+    return when (timelineDayBucket(mediaDay, today)) {
+        TimelineDayBucket.TODAY -> stringToday
+        TimelineDayBucket.YESTERDAY -> stringYesterday
+        TimelineDayBucket.WEEKDAY -> DateFormat.format(weeklyFormat, mediaDate).toString()
+        TimelineDayBucket.DATE -> DateFormat.format(format, mediaDate).toString()
+        TimelineDayBucket.EXTENDED_DATE -> DateFormat.format(extendedFormat, mediaDate).toString()
     }
 }
 
@@ -277,8 +258,7 @@ fun String.parseTimestampFromFilename(): Long? {
 
 /**
  * Pre-computes date-grouping constants once, then classifies timestamps
- * using a single reusable Calendar. Eliminates ~4 Calendar allocations
- * per item compared to the standalone [Long.getDate] extension.
+ * using a single reusable Calendar for date formatting.
  *
  * Not thread-safe — use from a single coroutine only.
  */
@@ -290,42 +270,19 @@ class DateGrouper(
     private val stringYesterday: String
 ) {
     private val locale: Locale = ComposeLocale.getCurrentAndroid()
-    private val currentYear: Int
-    private val todayStartMillis: Long
     private val reusableCal: Calendar = Calendar.getInstance(locale)
-
-    init {
-        val now = System.currentTimeMillis()
-        reusableCal.timeInMillis = now
-        currentYear = reusableCal.get(Calendar.YEAR)
-        reusableCal.set(Calendar.HOUR_OF_DAY, 0)
-        reusableCal.set(Calendar.MINUTE, 0)
-        reusableCal.set(Calendar.SECOND, 0)
-        reusableCal.set(Calendar.MILLISECOND, 0)
-        todayStartMillis = reusableCal.timeInMillis
-    }
+    private val zone = reusableCal.timeZone.toZoneId()
+    private val today = Instant.now().atZone(zone).toLocalDate()
 
     fun classify(timestampSec: Long): String {
-        val millis = timestampSec * 1000L
-        reusableCal.timeInMillis = millis
-        // Truncate to day start for day-difference calculation
-        val mediaYear = reusableCal.get(Calendar.YEAR)
-        reusableCal.set(Calendar.HOUR_OF_DAY, 0)
-        reusableCal.set(Calendar.MINUTE, 0)
-        reusableCal.set(Calendar.SECOND, 0)
-        reusableCal.set(Calendar.MILLISECOND, 0)
-        val daysDifference = ((todayStartMillis - reusableCal.timeInMillis) / 86_400_000L).toInt()
-        // Reset to full time for formatting
-        reusableCal.timeInMillis = millis
-        return when {
-            daysDifference <= 0 -> stringToday
-            daysDifference == 1 -> stringYesterday
-            daysDifference in 2..6 -> DateFormat.format(weeklyFormat, reusableCal).toString()
-            else -> {
-                if (currentYear > mediaYear) {
-                    DateFormat.format(extendedFormat, reusableCal).toString()
-                } else DateFormat.format(format, reusableCal).toString()
-            }
+        val timestamp = Instant.ofEpochSecond(timestampSec)
+        reusableCal.timeInMillis = timestamp.toEpochMilli()
+        return when (timelineDayBucket(timestamp.atZone(zone).toLocalDate(), today)) {
+            TimelineDayBucket.TODAY -> stringToday
+            TimelineDayBucket.YESTERDAY -> stringYesterday
+            TimelineDayBucket.WEEKDAY -> DateFormat.format(weeklyFormat, reusableCal).toString()
+            TimelineDayBucket.DATE -> DateFormat.format(format, reusableCal).toString()
+            TimelineDayBucket.EXTENDED_DATE -> DateFormat.format(extendedFormat, reusableCal).toString()
         }
     }
 }

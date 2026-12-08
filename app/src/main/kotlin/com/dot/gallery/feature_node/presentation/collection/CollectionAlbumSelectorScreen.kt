@@ -39,6 +39,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.R
+import com.dot.gallery.cloud.core.CloudAlbum
+import com.dot.gallery.feature_node.domain.model.MediaTypeAlbum
 import com.dot.gallery.core.LocalMediaDistributor
 import com.dot.gallery.core.presentation.components.NavigationBackButton
 import com.dot.gallery.feature_node.presentation.settings.components.SettingsItem
@@ -193,4 +195,10 @@ fun CollectionAlbumSelectorScreen(
     }
 }
 
-internal fun isSelectableCollectionAlbumId(albumId: Long): Boolean = albumId >= 0L
+internal fun isSelectableCollectionAlbumId(albumId: Long): Boolean {
+    if (albumId !in Int.MIN_VALUE.toLong()..Int.MAX_VALUE.toLong()) return false
+    if (MediaTypeAlbum.isMediaTypeAlbumId(albumId)) return false
+    return albumId !in NON_BUCKET_ALBUM_IDS
+}
+
+private val NON_BUCKET_ALBUM_IDS = longArrayOf(-1L, -99L, -200L, -300L, -500L, CloudAlbum.CLOUD_ALBUM_ID_BASE)
