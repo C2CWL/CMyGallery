@@ -27,8 +27,7 @@ import java.util.concurrent.atomic.AtomicBoolean
  * and shared by all consumers through reference-counted handles. Entries expire
  * [VaultDecryptCache.ENTRY_TTL_MS] after the last release, are evicted oldest-first when the
  * directory exceeds [VaultDecryptCache.MAX_DIR_BYTES], and orphaned files are swept by
- * [sweep] (called from [com.dot.gallery.core.workers.TempVaultCleanupWorker] and when the
- * vault screen closes).
+ * [sweep] in periodic cleanup. [onVaultClosed] also drops released files promptly.
  *
  * A failed decrypt is remembered for [VaultDecryptCache.FAILURE_COOLDOWN_MS] so retry loops
  * (grid rebinds, prefetch, viewer reattach) fail fast instead of re-writing gigabytes.
@@ -73,6 +72,9 @@ object VaultDecryptStore {
         if (deleted > 0) printDebug(TAG, "sweep deleted $deleted stale decrypted files")
         return deleted
     }
+
+    /** Drop idle decrypted previews and retire borrowed ones when their consumers finish. */
+    fun onVaultClosed(context: Context): Int = cacheFor(dirFor(context)).purgeOnVaultClose()
 
     // ---- KeychainHolder-bound materialization ----
 
@@ -160,11 +162,15 @@ class VaultDecryptCache(
         val sizeBytes: Long,
         var refs: Int,
         var lastAccess: Long,
+        val flight: InFlight,
+        var evictWhenReleased: Boolean,
     )
 
     private class InFlight {
         val latch = CountDownLatch(1)
         var error: Throwable? = null
+        var waiters: Int = 0
+        var evictWhenReleased: Boolean = false
     }
 
     /**
@@ -211,12 +217,13 @@ class VaultDecryptCache(
             }
             val existing = entries[key]
             if (existing != null && existing.file.exists()) {
-                return grantLocked(existing, now)
+                return grantLocked(key, existing, now)
             }
             if (existing != null) entries.remove(key)
             val queued = inFlight[key]
             if (queued != null) {
                 flight = queued
+                queued.waiters++
                 isOwner = false
             } else {
                 flight = InFlight()
@@ -225,12 +232,19 @@ class VaultDecryptCache(
             }
         }
         if (!isOwner) {
-            flight.latch.await()
-            synchronized(lock) {
-                flight.error?.let { throw IOException("Vault decrypt failed for ${file.name}", it) }
-                val entry = entries[key]
-                    ?: throw IOException("Vault decrypt produced no file for ${file.name}")
-                return grantLocked(entry, System.currentTimeMillis())
+            try {
+                flight.latch.await()
+                synchronized(lock) {
+                    flight.error?.let { throw IOException("Vault decrypt failed for ${file.name}", it) }
+                    val entry = entries[key]?.takeIf { it.flight === flight }
+                        ?: throw IOException("Vault decrypt produced no file for ${file.name}")
+                    return grantLocked(key, entry, System.currentTimeMillis())
+                }
+            } finally {
+                synchronized(lock) {
+                    flight.waiters--
+                    entries[key]?.takeIf { it.flight === flight }?.let { deleteRetiredLocked(key, it) }
+                }
             }
         }
         // Owner: materialize outside the lock so waiters don't hold it during disk I/O.
@@ -253,12 +267,14 @@ class VaultDecryptCache(
                 mimeType = mime,
                 sizeBytes = materialized.length(),
                 refs = 1,
-                lastAccess = System.currentTimeMillis()
+                lastAccess = System.currentTimeMillis(),
+                flight = flight,
+                evictWhenReleased = flight.evictWhenReleased,
             )
             entries[key] = entry
             flight.latch.countDown()
             evictForBudgetLocked()
-            return Handle(key, entry.file, entry.mimeType) { k -> releaseKey(k) }
+            return Handle(key, entry.file, entry.mimeType) { k -> releaseKey(k, entry) }
         }
     }
 
@@ -277,7 +293,7 @@ class VaultDecryptCache(
                 val age = now - f.lastModified()
                 val entry = entries[f.nameWithoutExtension]
                 val shouldDelete = if (entry != null) {
-                    (entry.refs <= 0 && age >= maxAgeMs) || age >= forceEvictMs
+                    (entry.refs <= 0 && entry.flight.waiters == 0 && age >= maxAgeMs) || age >= forceEvictMs
                 } else {
                     age >= maxAgeMs
                 }
@@ -291,23 +307,46 @@ class VaultDecryptCache(
         return deleted
     }
 
+    /** Called on vault exit. Don't delete files that a player or decrypt operation still needs. */
+    fun purgeOnVaultClose(): Int = synchronized(lock) {
+        inFlight.values.forEach { it.evictWhenReleased = true }
+        val activeKeys = inFlight.keys.toSet()
+        var deleted = 0
+        entries.toMap().forEach { (key, entry) ->
+            entry.evictWhenReleased = true
+            if (deleteRetiredLocked(key, entry)) deleted++
+        }
+        dir.listFiles().orEmpty().forEach { file ->
+            val key = file.nameWithoutExtension
+            if (file.isFile && key !in entries && key !in activeKeys &&
+                (file.extension == "bin" || file.extension == "part") && file.delete()
+            ) deleted++
+        }
+        deleted
+    }
+
     // ---- internals ----
 
-    private fun grantLocked(entry: Entry, now: Long): Handle {
+    private fun grantLocked(key: String, entry: Entry, now: Long): Handle {
         entry.refs++
         entry.lastAccess = now
-        return Handle(entry.file.nameWithoutExtension, entry.file, entry.mimeType) { key ->
-            releaseKey(key)
+        return Handle(key, entry.file, entry.mimeType) { k -> releaseKey(k, entry) }
+    }
+
+    private fun releaseKey(key: String, entry: Entry) {
+        synchronized(lock) {
+            if (entries[key] !== entry) return
+            entry.refs = (entry.refs - 1).coerceAtLeast(0)
+            entry.lastAccess = System.currentTimeMillis()
+            deleteRetiredLocked(key, entry)
         }
     }
 
-    private fun releaseKey(key: String) {
-        synchronized(lock) {
-            entries[key]?.let {
-                it.refs = (it.refs - 1).coerceAtLeast(0)
-                it.lastAccess = System.currentTimeMillis()
-            }
-        }
+    private fun deleteRetiredLocked(key: String, entry: Entry): Boolean {
+        if (!entry.evictWhenReleased || entry.refs > 0 || entry.flight.waiters > 0) return false
+        if (entry.file.exists() && !entry.file.delete()) return false
+        entries.remove(key)
+        return true
     }
 
     private fun evictExpiredLocked(now: Long) {
@@ -315,7 +354,7 @@ class VaultDecryptCache(
         while (iterator.hasNext()) {
             val entry = iterator.next()
             val age = now - entry.lastAccess
-            val expired = if (entry.refs > 0) age > forceEvictMs else age > entryTtlMs
+            val expired = if (entry.refs > 0 || entry.flight.waiters > 0) age > forceEvictMs else age > entryTtlMs
             if (expired || !entry.file.exists()) {
                 entry.file.delete()
                 iterator.remove()
@@ -326,7 +365,7 @@ class VaultDecryptCache(
     private fun evictForBudgetLocked() {
         var total = entries.values.sumOf { it.sizeBytes }
         if (total <= maxDirBytes) return
-        val evictable = entries.values.filter { it.refs == 0 }.sortedBy { it.lastAccess }
+        val evictable = entries.values.filter { it.refs == 0 && it.flight.waiters == 0 }.sortedBy { it.lastAccess }
         for (entry in evictable) {
             if (total <= maxDirBytes) break
             if (entry.file.delete()) {
