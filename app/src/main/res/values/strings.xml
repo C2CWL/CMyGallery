@@ -84,7 +84,7 @@
     <string name="no_map_app">没有可用应用来显示该位置</string>
     <string name="map_appearance_header">地图</string>
     <string name="map_appearance_title">地图外观</string>
-    <string name="map_appearance_description">选择地图是跟随 ReFra 的外观还是始终使用明亮或黑暗的地图颜色。</string>
+    <string name="map_appearance_description">选择地图是跟随 CMy相册 的外观还是始终使用明亮或黑暗的地图颜色。</string>
     <string name="map_appearance_system">跟随应用外观</string>
     <string name="map_appearance_light">浅色</string>
     <string name="map_appearance_dark">黑暗</string>
@@ -99,13 +99,12 @@
     <string name="map_cluster_title">该位置的照片</string>
     <string name="map_cluster_count">%1$d 张照片</string>
     <string name="map_marker_photo">地图上的照片</string>
-    <string name="app_dev">由 %s 开发</string>
-    <string name="app_dev_name">IacobIonut01</string>
+    <string name="app_dev">由 %s 维护</string>
+    <string name="app_dev_name">C2CWL</string>
     <string name="donate">捐赠</string>
     <string name="github">GitHub</string>
-    <string name="donate_button_cd">捐赠按钮</string>
     <string name="github_button_cd">Github 按钮</string>
-    <string name="github_url">https://github.com/IacobIonut01/Gallery</string>
+    <string name="github_url">https://github.com/C2CWL/CMyGallery</string>
     <string name="dismiss_banner">关闭横幅</string>
     <string name="dismiss_banner_title">移动横幅？</string>
     <string name="dismiss_banner_message">捐赠和 GitHub 按钮将移动到设置页面底部的紧凑栏。</string>
@@ -144,8 +143,6 @@
     <string name="settings_navigation_auto_symbol" translatable="false">A</string>
     <string name="version_name_format" translatable="false">v%1$s</string>
     <string name="version_build_format" translatable="false">v%1$s (%2$d)</string>
-    <string name="support_paypal" translatable="false">PayPal</string>
-    <string name="support_revolut" translatable="false">Revolut</string>
     <string name="support_crypto">加密货币</string>
     <string name="frame_picker_format_jpeg" translatable="false">JPEG</string>
     <string name="frame_picker_format_png" translatable="false">PNG</string>
@@ -555,7 +552,7 @@
     <string name="delete_location">删除位置信息</string>
     <string name="delete_metadata">删除元数据</string>
     <string name="remove_metadata">移除元数据</string>
-    <string name="remove_metadata_warning">在验证无损清理版本后，原始文件才会被替换。如果替换失败，ReFra 将恢复原文件。</string>
+    <string name="remove_metadata_warning">在验证无损清理版本后，原始文件才会被替换。如果替换失败，CMy相册 将恢复原文件。</string>
     <string name="metadata_mode_location">仅位置</string>
     <string name="metadata_mode_location_description">移除坐标、高度、地理位置名称、方向和 GPS 时间戳。</string>
     <string name="metadata_mode_privacy">与隐私相关</string>
@@ -610,7 +607,7 @@
     <string name="ai_models_description">AI 模型支持智能图片搜索和自动媒体分类。本应用采用 ONNX 格式的 CLIP（对比式语言-图像预训练）模型来理解照片的内容。</string>
     <string name="ai_models_privacy_description">所有 AI 处理均在您的设备上完成。图片、搜索查询或分类数据绝不会离开您的手机。模型通过 ONNX 运行时在本地运行，下载后无需网络连接。您的媒体内容始终完全私密。</string>
     <string name="ai_models_source">源代码</string>
-    <string name="ai_models_source_url">github.com/IacobIonut01/ReFra</string>
+    <string name="ai_models_source_url">github.com/C2CWL/CMyGallery</string>
     <string name="ai_models_files">模型文件</string>
     <string name="ai_models_feature_search">按详情搜索</string>
     <string name="ai_models_feature_categories">自动分类</string>
@@ -1499,7 +1496,7 @@
     <string name="backup_encrypt_header">加密</string>
     <string name="backup_restore_header">选择要恢复的内容</string>
     <string name="backup_restore">恢复</string>
-    <string name="backup_made_with_version">由 ReFra %1$s 创建</string>
+    <string name="backup_made_with_version">备份来源版本：%1$s</string>
     <string name="backup_empty">此备份文件不包含任何可恢复的数据。</string>
     <string name="backup_items_count">%1$d 项</string>
     <string name="backup_pick_file_prompt">选择要恢复的备份文件。</string>
@@ -2277,7 +2274,7 @@
     <!-- ============================ Setup wizard ============================ -->
     <!-- App logo -->
     <string name="change_app_logo">应用图标</string>
-    <string name="change_app_logo_summary">在 ReFra 和经典图库启动器图标之间切换</string>
+    <string name="change_app_logo_summary">在 CMy相册 和经典图库启动器图标之间切换</string>
     <string name="app_logo_description">选择用于主屏幕和应用抽屉的启动器图标。应用将重新启动以应用更改。</string>
 
     <!-- Common -->
@@ -2292,23 +2289,23 @@
 
     <!-- Permissions page -->
     <string name="setup_permissions_title">权限</string>
-    <string name="setup_permissions_subtitle">ReFra 仅使用显示和管理您的媒体所需的权限。点击权限了解原因。</string>
+    <string name="setup_permissions_subtitle">CMy相册 仅使用显示和管理您的媒体所需的权限。点击权限了解原因。</string>
     <string name="setup_permission_used_for">用于：</string>
     <string name="setup_media_access_full">完整媒体访问权限</string>
     <string name="setup_media_access_limited">选中的照片和视频</string>
     <string name="setup_permission_not_granted">未授予</string>
     <string name="setup_permission_optional_not_granted">可选 · 未授予</string>
     <string name="permission_local_network_title">直接本地网络访问</string>
-    <string name="setup_reason_local_network">可选。仅当ReFra直接连接到您当前网络上的服务器时授予此权限。</string>
+    <string name="setup_reason_local_network">可选。仅当CMy相册直接连接到您当前网络上的服务器时授予此权限。</string>
     <string name="local_network_permission_dialog_title">允许直接本地网络访问吗？</string>
-    <string name="local_network_permission_dialog_message">此服务器解析为您当前本地网络上的设备。Android 在ReFra可以直接连接之前需要权限。</string>
+    <string name="local_network_permission_dialog_message">此服务器解析为您当前本地网络上的设备。Android 在CMy相册可以直接连接之前需要权限。</string>
 <string name="local_network_permission_not_now">现在不要</string>
 
     <!-- Permission reasons (where/why) -->
     <string name="setup_reason_read_images">在时间轴、相册和查看器中显示你的照片。没有这个，图库将保持为空。</string>
     <string name="setup_reason_read_videos">在时间轴、相册和查看器中显示和播放你的视频。</string>
     <string name="setup_reason_media_location">读取嵌入在你的照片和视频中的 GPS 数据，以支持地图和位置信息。</string>
-    <string name="setup_reason_media_location_optional">可选。允许 ReFra 读取照片和视频中嵌入的 GPS 数据，用于地图和位置详情。即使跳过此步骤，图库仍可正常工作。</string>
+    <string name="setup_reason_media_location_optional">可选。允许 CMy相册 读取照片和视频中嵌入的 GPS 数据，用于地图和位置详情。即使跳过此步骤，图库仍可正常工作。</string>
     <string name="setup_reason_internet">正在下载位置预览的地图瓦片，将媒体投射到附近设备，下载可选的AI模型并与云服务器同步。除非您设置了云同步，否则媒体永远不会离开您的设备。</string>
     <string name="setup_reason_notifications">显示后台任务的进度，例如备份、加密和下载。</string>
     <string name="setup_reason_manage_media">在您一次收藏、删除或编辑多个项目时跳过额外的系统确认对话框。</string>
@@ -2522,7 +2519,7 @@
     <string name="dev_report_error">报告</string>
     <string name="dev_filters">过滤器</string>
     <string name="dev_pick_range">选择日期范围</string>
-    <string name="dev_crash_prompt_title">ReFra上次崩溃了</string>
+    <string name="dev_crash_prompt_title">CMy相册上次崩溃了</string>
     <string name="dev_crash_prompt_summary">该设备已捕获一份崩溃日志。提交该日志有助于查找并修复该错误——日志已进行匿名处理，并已复制到您的剪贴板中。</string>
     <string name="dev_crash_prompt_later">现在不要</string>
     <string name="dev_logs_header">日志</string>

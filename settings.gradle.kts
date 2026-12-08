@@ -20,7 +20,7 @@ dependencyResolutionManagement {
         mavenLocal()
     }
 }
-rootProject.name = "Gallery"
+rootProject.name = "CMyGallery"
 include(":app")
 include(":baselineprofile")
 include(":libs:gesture")
