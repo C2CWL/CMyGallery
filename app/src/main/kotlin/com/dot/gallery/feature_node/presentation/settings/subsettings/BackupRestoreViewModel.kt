@@ -9,6 +9,7 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.dot.gallery.core.backup.BackupContents
+import com.dot.gallery.core.backup.BackupExportProtection
 import com.dot.gallery.core.backup.BackupPasswordException
 import com.dot.gallery.core.backup.BackupSection
 import com.dot.gallery.core.backup.BackupSelection
@@ -58,13 +59,34 @@ class BackupRestoreViewModel @Inject constructor(
     private val _exportPhase = MutableStateFlow<ExportPhase>(ExportPhase.Configuring)
     val exportPhase: StateFlow<ExportPhase> = _exportPhase.asStateFlow()
 
-    fun startExport(destination: Uri, password: String?) {
-        if (_exportPhase.value is ExportPhase.Running) return
+    private class PendingExport(
+        val selection: BackupSelection,
+        val protection: BackupExportProtection
+    )
+
+    // Memory-only: survive a configuration change while SAF is open, not process death.
+    private var pendingExport: PendingExport? = null
+
+    internal fun prepareExportDestination(
+        selection: BackupSelection,
+        protection: BackupExportProtection
+    ) {
+        pendingExport = PendingExport(selection, protection)
+    }
+
+    internal fun finishExportDestination(destination: Uri?, expiredMessage: String) {
+        val pending = pendingExport
+        pendingExport = null
+        if (destination == null || _exportPhase.value is ExportPhase.Running) return
+        if (pending == null) {
+            _exportPhase.value = ExportPhase.Failed(expiredMessage)
+            return
+        }
         viewModelScope.launch {
             _progress.value = emptyMap()
             _exportPhase.value = ExportPhase.Running
             val result = backupManager.exportBackup(
-                destination, _selection.value, password
+                destination, pending.selection, pending.protection
             ) { section, current, total ->
                 _progress.update { it + (section to SectionProgress(current, total)) }
             }
@@ -76,6 +98,7 @@ class BackupRestoreViewModel @Inject constructor(
     }
 
     fun resetExport() {
+        pendingExport = null
         _exportPhase.value = ExportPhase.Configuring
         _progress.value = emptyMap()
     }

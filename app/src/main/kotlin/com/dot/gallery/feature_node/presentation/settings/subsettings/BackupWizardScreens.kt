@@ -77,6 +77,7 @@ import com.dot.gallery.R
 import com.dot.gallery.cloud.core.ProviderType
 import com.dot.gallery.core.backup.BackupContents
 import com.dot.gallery.core.backup.BackupSection
+import com.dot.gallery.core.backup.BackupExportProtection
 import com.dot.gallery.core.backup.BackupSelection
 import com.dot.gallery.feature_node.domain.model.Vault
 import com.dot.gallery.feature_node.presentation.vault.VaultViewModel
@@ -137,11 +138,13 @@ fun SettingsBackupExportScreen(navigateUp: () -> Unit) {
     val vaultState by vaultViewModel.vaultState.collectAsStateWithLifecycle()
 
     var step by rememberSaveable(stateSaver = ExportStepSaver) { mutableStateOf(ExportStep.SELECT) }
-    var protect by rememberSaveable { mutableStateOf(false) }
-    var password by rememberSaveable { mutableStateOf("") }
-    var confirm by rememberSaveable { mutableStateOf("") }
-    var showPassword by rememberSaveable { mutableStateOf(false) }
-    var pendingPassword by rememberSaveable { mutableStateOf<String?>(null) }
+    var protect by remember { mutableStateOf(true) }
+    var password by remember { mutableStateOf("") }
+    var confirm by remember { mutableStateOf("") }
+    var showPassword by remember { mutableStateOf(false) }
+    var pendingAuthorization by remember {
+        mutableStateOf<Pair<BackupSelection, BackupExportProtection>?>(null)
+    }
 
     // Per-vault export authentication. Because the archive decrypts every selected vault,
     // each one is verified with its OWN credential (PIN/pattern/password), falling back to
@@ -160,13 +163,22 @@ fun SettingsBackupExportScreen(navigateUp: () -> Unit) {
     var revealGateAuthType by remember { mutableStateOf<VaultAuthType?>(null) }
     var revealGateError by remember { mutableStateOf<String?>(null) }
 
+    val expiredMessage = stringResource(R.string.backup_export_authorization_expired)
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/octet-stream")
-    ) { uri: Uri? -> uri?.let { viewModel.startExport(it, pendingPassword) } }
+    ) { uri: Uri? ->
+        if (uri != null) {
+            password = ""
+            confirm = ""
+        }
+        viewModel.finishExportDestination(uri, expiredMessage)
+    }
 
     fun launchSaf() {
-        val ext = if (pendingPassword != null) "rfbk" else "zip"
-        val name = "refra-backup-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.$ext"
+        val (exportSelection, protection) = pendingAuthorization ?: return
+        pendingAuthorization = null
+        viewModel.prepareExportDestination(exportSelection, protection)
+        val name = "refra-backup-${SimpleDateFormat("yyyyMMdd-HHmmss", Locale.US).format(Date())}.${protection.extension}"
         exportLauncher.launch(name)
     }
 
@@ -211,6 +223,7 @@ fun SettingsBackupExportScreen(navigateUp: () -> Unit) {
         },
         onFailed = {
             // User cancelled: abort the whole gate, nothing is exported.
+            pendingAuthorization = null
             vaultQueue = emptyList()
             currentVault = null
         }
@@ -230,7 +243,13 @@ fun SettingsBackupExportScreen(navigateUp: () -> Unit) {
     }
 
     fun beginExport() {
-        pendingPassword = if (protect && password.isNotBlank()) password else null
+        val protection = BackupExportProtection.prepare(
+            encrypt = protect,
+            includesVaults = selection.vaults,
+            password = password,
+            confirmation = confirm
+        ) ?: return
+        pendingAuthorization = selection to protection
         val selectedVaults = if (selection.vaults) {
             vaultState.vaults.filter { selection.isVaultSelected(it.uuid.toString()) }
         } else emptyList()
@@ -310,7 +329,9 @@ fun SettingsBackupExportScreen(navigateUp: () -> Unit) {
         // If only the vaults section is on, at least one vault must remain selected.
         (!selection.vaults || exportSections.any { it != BackupSection.VAULTS && selection.isOn(it) } ||
             vaultIds.any { selection.isVaultSelected(it) })
-    val passwordsValid = !protect || (password.isNotBlank() && password == confirm)
+    val encryptionRequired = selection.vaults
+    val encryptionEnabled = protect || encryptionRequired
+    val passwordsValid = !encryptionEnabled || (password.isNotBlank() && password == confirm)
 
     BackupWizardScaffold(title = stringResource(R.string.backup_export)) { padding ->
         when (phase) {
@@ -392,18 +413,31 @@ fun SettingsBackupExportScreen(navigateUp: () -> Unit) {
                             fontWeight = FontWeight.SemiBold
                         )
                         Text(
-                            text = stringResource(R.string.backup_export_password_notice),
+                            text = stringResource(
+                                if (encryptionRequired) R.string.backup_export_vault_encryption_required
+                                else R.string.backup_export_default_encryption
+                            ),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Row(verticalAlignment = Alignment.CenterVertically) {
-                            Checkbox(checked = protect, onCheckedChange = { protect = it })
+                            Checkbox(
+                                checked = encryptionEnabled,
+                                onCheckedChange = { protect = it },
+                                enabled = !encryptionRequired
+                            )
                             Text(
                                 text = stringResource(R.string.backup_protect_with_password),
                                 modifier = Modifier.padding(start = 4.dp)
                             )
                         }
-                        if (protect) {
+                        if (!encryptionEnabled) {
+                            Text(
+                                text = stringResource(R.string.backup_export_plaintext_warning),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error
+                            )
+                        } else {
                             OutlinedTextField(
                                 value = password,
                                 onValueChange = { password = it },
@@ -434,8 +468,11 @@ fun SettingsBackupExportScreen(navigateUp: () -> Unit) {
                             }
                         }
                         BackupPrimaryButton(
-                            text = stringResource(R.string.backup_save_file),
-                            enabled = passwordsValid,
+                            text = stringResource(
+                                if (encryptionEnabled) R.string.backup_save_file
+                                else R.string.backup_export_save_plaintext
+                            ),
+                            enabled = anySelected && passwordsValid,
                             onClick = { beginExport() }
                         )
                         BackupSecondaryButton(
@@ -457,6 +494,7 @@ fun SettingsBackupExportScreen(navigateUp: () -> Unit) {
         },
         onDismiss = {
             // Cancelling a vault's prompt aborts the whole export gate.
+            pendingAuthorization = null
             unlockError = null
             vaultQueue = emptyList()
             currentVault = null
@@ -667,7 +705,7 @@ private fun ImportPasswordContent(
     wrongPassword: Boolean,
     onSubmit: (String) -> Unit
 ) {
-    var password by rememberSaveable { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
     var showPassword by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(wrongPassword) { if (wrongPassword) password = "" }
 

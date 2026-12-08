@@ -31,6 +31,7 @@ import com.dot.gallery.feature_node.domain.util.MediaOrder
 import com.dot.gallery.feature_node.presentation.util.printError
 import com.dot.gallery.feature_node.presentation.util.printInfo
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
@@ -122,41 +123,32 @@ class ConfigBackupManager @Inject constructor(
     // Export
     // ---------------------------------------------------------------------------------------------
 
-    /**
-     * Exports a backup to [destination]. When [password] is non-null, the resulting
-     * ZIP is encrypted with [BackupCrypto] (password-based AES-256-GCM).
-     */
-    suspend fun exportBackup(
+    /** Legacy ZIP export is only available by explicit opt-out and never includes vaults. */
+    internal suspend fun exportBackup(
         destination: Uri,
-        selection: BackupSelection = BackupSelection(),
-        password: String? = null,
+        selection: BackupSelection,
+        protection: BackupExportProtection,
         onProgress: BackupProgressListener = { _, _, _ -> }
     ): Result<ExportResult> = withContext(Dispatchers.IO) {
-        var tempZip: File? = null
         try {
-            val result: ExportResult
-            if (password.isNullOrEmpty()) {
-                val output = context.contentResolver.openOutputStream(destination)
-                    ?: return@withContext Result.failure(IOException("Unable to open output stream"))
-                output.use { result = buildArchive(it, selection, onProgress) }
-            } else {
-                // Build the plaintext ZIP into a temp file, then stream-encrypt into the destination.
-                tempZip = File(context.cacheDir, "backup_export_${System.currentTimeMillis()}.zip")
-                result = tempZip.outputStream().use { buildArchive(it, selection, onProgress) }
-                val output = context.contentResolver.openOutputStream(destination)
-                    ?: return@withContext Result.failure(IOException("Unable to open output stream"))
-                output.use { out ->
-                    tempZip.inputStream().use { input ->
-                        BackupCrypto.encrypt(input, out, password)
-                    }
+            require(!selection.vaults || protection is BackupExportProtection.Encrypted)
+            val output = context.contentResolver.openOutputStream(destination, "wt")
+                ?: return@withContext Result.failure(IOException("Unable to open output stream"))
+            val result = output.use { out ->
+                when (protection) {
+                    is BackupExportProtection.Encrypted ->
+                        BackupCrypto.writeEncrypted(out, protection.password) { encrypted ->
+                            buildArchive(encrypted, selection, onProgress)
+                        }
+                    BackupExportProtection.ExplicitPlaintext ->
+                        buildArchive(out, selection, onProgress)
                 }
             }
             Result.success(result)
         } catch (e: Exception) {
+            if (e is CancellationException) throw e
             printError("ConfigBackupManager: export failed: ${e.message}")
             Result.failure(e)
-        } finally {
-            tempZip?.delete()
         }
     }
 
