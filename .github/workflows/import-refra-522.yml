@@ -1,4 +1,4 @@
-name: Import ReFra 5.2.2
+name: Import ReFra 5.2.2 source snapshot
 on:
   push:
     branches: [setup/refra-5.2.2-import]
@@ -10,17 +10,32 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
-      - name: Import verified upstream tag
+      - name: Import source without upstream publishing workflows
         env:
           REPO_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git init "$RUNNER_TEMP/refra"
           cd "$RUNNER_TEMP/refra"
-          git fetch --no-tags https://github.com/IacobIonut01/ReFra.git refs/tags/5.2.2:refs/tags/5.2.2
+          git fetch --no-tags --depth=1 https://github.com/IacobIonut01/ReFra.git refs/tags/5.2.2:refs/tags/5.2.2
           test "$(git rev-parse refs/tags/5.2.2^{commit})" = 43facd9f5c9a44b21d07c116c23618f3e896097c
           test "$(git rev-parse refs/tags/5.2.2^{tree})" = c8b27b095ab953cbe465781005cbb97b572adade
+          git fetch --no-tags https://github.com/C2CWL/CMyGallery.git main
+          test "$(git rev-parse FETCH_HEAD)" = e646127f9e91edb6dd9ff408cb93033a95e7e59e
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git read-tree refs/tags/5.2.2
+          git update-index --force-remove -- .github/workflows/nightly.yml .github/workflows/stable.yml
+          test "$(git write-tree)" = 7a4d601df98e2fe75c67c7c4a6e8dda2b5708da9
+          src="$(git commit-tree 7a4d601df98e2fe75c67c7c4a6e8dda2b5708da9 -p e646127f9e91edb6dd9ff408cb93033a95e7e59e -m 'Import ReFra 5.2.2 source (43facd9)' -m 'Preserve upstream license and source attribution. Do not enable upstream publishing workflows.')"
+          for lang in zh-rCN zh-rTW; do
+            path="app/src/main/res/values-$lang/strings.xml"
+            blob="$(git show "refs/tags/5.2.2:$path" | sed 's#<string name="app_name">ReFra</string>#<string name="app_name">CMy相册</string>#' | git hash-object -w --stdin)"
+            git update-index --cacheinfo "100644,$blob,$path"
+          done
+          test "$(git write-tree)" = 474776d8315fb75243ffda4e2a52d2f38d745d8e
+          tip="$(git commit-tree 474776d8315fb75243ffda4e2a52d2f38d745d8e -p "$src" -m 'Name the Chinese app CMy相册')"
           AUTH="$(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)"
           echo "::add-mask::$AUTH"
-          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push --force-with-lease=refs/heads/main:2f4923dd575bbe8fb3c0ef56e9bd5493d9979fe8 https://github.com/C2CWL/CMyGallery.git 43facd9f5c9a44b21d07c116c23618f3e896097c:refs/heads/main
-          test "$(git ls-remote https://github.com/C2CWL/CMyGallery.git refs/heads/main | cut -f1)" = 43facd9f5c9a44b21d07c116c23618f3e896097c
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push https://github.com/C2CWL/CMyGallery.git "$tip:refs/heads/main"
+          test "$(git ls-remote https://github.com/C2CWL/CMyGallery.git refs/heads/main | cut -f1)" = "$tip"
