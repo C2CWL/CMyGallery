@@ -1,0 +1,26 @@
+name: Import ReFra 5.2.2
+on:
+  push:
+    branches: [setup/refra-5.2.2-import]
+permissions:
+  contents: write
+jobs:
+  import:
+    if: github.repository == 'C2CWL/CMyGallery'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Import verified upstream tag
+        env:
+          REPO_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init "$RUNNER_TEMP/refra"
+          cd "$RUNNER_TEMP/refra"
+          git fetch --no-tags https://github.com/IacobIonut01/ReFra.git refs/tags/5.2.2:refs/tags/5.2.2
+          test "$(git rev-parse refs/tags/5.2.2^{commit})" = 43facd9f5c9a44b21d07c116c23618f3e896097c
+          test "$(git rev-parse refs/tags/5.2.2^{tree})" = c8b27b095ab953cbe465781005cbb97b572adade
+          AUTH="$(printf 'x-access-token:%s' "$REPO_TOKEN" | base64 -w0)"
+          echo "::add-mask::$AUTH"
+          git -c "http.https://github.com/.extraheader=AUTHORIZATION: basic $AUTH" push --force-with-lease=refs/heads/main:2f4923dd575bbe8fb3c0ef56e9bd5493d9979fe8 https://github.com/C2CWL/CMyGallery.git 43facd9f5c9a44b21d07c116c23618f3e896097c:refs/heads/main
+          test "$(git ls-remote https://github.com/C2CWL/CMyGallery.git refs/heads/main | cut -f1)" = 43facd9f5c9a44b21d07c116c23618f3e896097c
