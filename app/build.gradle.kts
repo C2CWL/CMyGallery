@@ -143,6 +143,12 @@ android {
     namespace = "com.dot.gallery"
     compileSdk = 37
 
+    androidResources {
+        // Unqualified app resources are Simplified Chinese. Keep other
+        // language overlays from dependencies out of the packaged app.
+        localeFilters += listOf("zh-rCN", "b+zh+Hans")
+    }
+
     // Native HEIC tiled decoder (libheif + libde265, built via CMake/NDK). Pinned to the latest
     // stable NDK r29 line and CMake 3.31.x. CMake 4.x is intentionally avoided because it drops
     // support for `cmake_minimum_required(VERSION < 3.5)`, which breaks libde265/libheif scripts.
