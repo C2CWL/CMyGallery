@@ -160,8 +160,8 @@ android {
         applicationId = galleryApplicationId
         minSdk = 29
         targetSdk = 37
-        versionCode = 52201
-        versionName = "5.2.2"
+        versionCode = 1
+        versionName = "0.1"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -198,15 +198,6 @@ android {
 
     lint.baseline = file("lint-baseline.xml")
 
-    signingConfigs {
-        create("release") {
-            storeFile = file("release_key.jks")
-            storePassword = System.getenv("SIGNING_STORE_PASSWORD")
-            keyAlias = System.getenv("SIGNING_KEY_ALIAS")
-            keyPassword = System.getenv("SIGNING_KEY_PASSWORD")
-        }
-    }
-
     buildTypes {
         getByName("debug") {
             applicationIdSuffix = ".debug"
@@ -238,7 +229,7 @@ android {
                     "proguard-rules.pro"
                 )
             )
-            signingConfig = signingConfigs.getByName("release")
+            // The release server signs this APK with the shared key.
             buildConfigField("Boolean", "ALLOW_ALL_FILES_ACCESS", "$allowAllFilesAccess")
             buildConfigField("Boolean", "OFFLINE_MODE", "$isOffline")
             buildConfigField("Boolean", "MAPS_ENABLED", "$includeMaps")
