@@ -1,9 +1,11 @@
 package com.dot.gallery.feature_node.presentation.settings.components
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -48,7 +50,9 @@ fun BaseSettingsScreen(
      * [SettingsSearchRegistry] under this screen route so Help & Tips search can
      * find individual settings without a hand-maintained catalog.
      */
-    searchRoute: String? = null
+    searchRoute: String? = null,
+    searchField: (@Composable () -> Unit)? = null,
+    focusFirstSetting: Boolean = true,
 ) {
     if (searchRoute != null) {
         val toggleTitles = settingsList
@@ -70,7 +74,7 @@ fun BaseSettingsScreen(
     }
     RequestInitialSettingsFocus(
         focusRequester = initialFocusRequester,
-        enabled = firstActionableIndex >= 0,
+        enabled = focusFirstSetting && firstActionableIndex >= 0,
         prepareFocus = {
             if (firstActionableIndex >= 0) {
                 listState.scrollToItem(firstActionableIndex + if (topContent != null) 1 else 0)
@@ -82,18 +86,22 @@ fun BaseSettingsScreen(
             .nestedScroll(scrollBehavior.nestedScrollConnection)
             .semantics { paneTitle = title },
         topBar = {
-            LargeTopAppBar(
-                title = { Text(title, modifier = Modifier.semantics { heading() }) },
-                navigationIcon = { NavigationBackButton() },
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.surface)
-            )
+            Column {
+                LargeTopAppBar(
+                    title = { Text(title, modifier = Modifier.semantics { heading() }) },
+                    navigationIcon = { NavigationBackButton() },
+                    scrollBehavior = scrollBehavior,
+                    colors = TopAppBarDefaults.topAppBarColors(scrolledContainerColor = MaterialTheme.colorScheme.surface)
+                )
+                searchField?.invoke()
+            }
         }
     ) { padding ->
         LazyColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
+                .then(if (searchField != null) Modifier.imePadding() else Modifier)
                 .settingsFocusGroup(),
             contentPadding = PaddingValues(
                 start = padding.calculateStartPadding(LocalLayoutDirection.current),
