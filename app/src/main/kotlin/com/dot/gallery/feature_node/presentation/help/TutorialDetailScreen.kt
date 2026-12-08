@@ -68,7 +68,7 @@ fun TutorialDetailScreen(tipId: String) {
         Scaffold(
             topBar = {
                 LargeTopAppBar(
-                    title = { Text("Not found") },
+                    title = { Text(stringResource(R.string.help_not_found)) },
                     navigationIcon = { NavigationBackButton() },
                     scrollBehavior = scrollBehavior
                 )
