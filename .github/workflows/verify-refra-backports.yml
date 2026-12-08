@@ -22,7 +22,10 @@ jobs:
           set -euo pipefail
           echo "JAVA_HOME=$JAVA_HOME_21_X64" >> "$GITHUB_ENV"
           echo "$JAVA_HOME_21_X64/bin" >> "$GITHUB_PATH"
-          sdkmanager --install 'platforms;android-37' 'ndk;29.0.14206865' 'cmake;3.31.6'
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Android SDK not installed}}"
+          sdkmanager_bin="$(find "$sdk_root/cmdline-tools" -path '*/bin/sdkmanager' -type f | sort -V | tail -1)"
+          test -x "$sdkmanager_bin"
+          "$sdkmanager_bin" --sdk_root="$sdk_root" --install 'platforms;android-37' 'ndk;29.0.14206865' 'cmake;3.31.6'
       - name: Run targeted debug JVM tests without signing or publishing
         run: |
           set -euo pipefail
