@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="backup_export_default_encryption">新备份默认用密码加密。恢复时需要这个密码，忘记后无法找回。</string>
+    <string name="backup_export_vault_encryption_required">包含保险库的备份必须加密。请设置备份密码，恢复时需要输入。</string>
+    <string name="backup_export_plaintext_warning">关闭加密后，能读取此文件的人都能查看备份内容。</string>
+    <string name="backup_export_save_plaintext">保存未加密的备份</string>
+    <string name="backup_export_authorization_expired">备份授权已失效，未写入内容。请返回重新确认备份。</string>
+</resources>

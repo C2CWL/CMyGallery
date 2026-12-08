@@ -7,7 +7,6 @@ package com.dot.gallery.core.backup
 
 import java.io.DataInputStream
 import java.io.DataOutputStream
-import java.io.EOFException
 import java.io.InputStream
 import java.io.OutputStream
 import java.security.SecureRandom
@@ -50,30 +49,93 @@ object BackupCrypto {
 
     /** Encrypts the [input] stream into [output] using [password]. Does not close [output]. */
     fun encrypt(input: InputStream, output: OutputStream, password: String) {
-        val salt = ByteArray(SALT_LEN).also { SecureRandom().nextBytes(it) }
-        val baseNonce = ByteArray(NONCE_LEN).also { SecureRandom().nextBytes(it) }
+        withEncryptedOutput(output, password) { input.copyTo(it) }
+    }
+
+    /** Writes RFBKP1 directly without an intermediate plaintext archive. */
+    internal suspend fun <T> writeEncrypted(
+        output: OutputStream,
+        password: String,
+        write: suspend (OutputStream) -> T
+    ): T = withEncryptedOutput(output, password) { write(it) }
+
+    private inline fun <T> withEncryptedOutput(
+        output: OutputStream,
+        password: String,
+        write: (OutputStream) -> T
+    ): T {
+        val sink = openEncryptedOutput(output, password)
+        return try {
+            val result = write(sink)
+            sink.finish()
+            result
+        } finally {
+            sink.clear()
+        }
+    }
+
+    private fun openEncryptedOutput(output: OutputStream, password: String): EncryptedOutput {
+        val random = SecureRandom()
+        val salt = ByteArray(SALT_LEN).also(random::nextBytes)
+        val baseNonce = ByteArray(NONCE_LEN).also(random::nextBytes)
         val key = deriveKey(password, salt)
+        val stream = DataOutputStream(output)
+        stream.write(MAGIC)
+        stream.write(salt)
+        stream.write(baseNonce)
+        stream.writeInt(CHUNK_SIZE)
+        return EncryptedOutput(stream, baseNonce, key)
+    }
 
-        val dos = DataOutputStream(output)
-        dos.write(MAGIC)
-        dos.write(salt)
-        dos.write(baseNonce)
-        dos.writeInt(CHUNK_SIZE)
+    private class EncryptedOutput(
+        private val stream: DataOutputStream,
+        private val baseNonce: ByteArray,
+        private val key: SecretKeySpec
+    ) : OutputStream() {
+        private val buffer = ByteArray(CHUNK_SIZE)
+        private var count = 0
+        private var index = 0L
 
-        val buf = ByteArray(CHUNK_SIZE)
-        var index = 0L
-        while (true) {
-            val n = readFully(input, buf)
-            if (n == 0) break
+        override fun write(value: Int) {
+            buffer[count++] = value.toByte()
+            if (count == buffer.size) writeChunk()
+        }
+
+        override fun write(bytes: ByteArray, offset: Int, length: Int) {
+            require(offset >= 0 && length >= 0 && offset <= bytes.size - length)
+            var start = offset
+            val end = offset + length
+            while (start < end) {
+                val n = minOf(end - start, buffer.size - count)
+                bytes.copyInto(buffer, count, start, start + n)
+                count += n
+                start += n
+                if (count == buffer.size) writeChunk()
+            }
+        }
+
+        // The ZIP writer may call flush/close. Only finish after archive generation returns
+        // successfully, so its final buffered plaintext is not published on failure.
+        override fun flush() = stream.flush()
+        override fun close() = flush()
+
+        fun finish() {
+            if (count > 0) writeChunk()
+            stream.flush()
+        }
+
+        fun clear() = buffer.fill(0)
+
+        private fun writeChunk() {
             val nonce = deriveChunkNonce(baseNonce, index++)
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
             cipher.init(Cipher.ENCRYPT_MODE, key, GCMParameterSpec(128, nonce))
-            val ct = cipher.doFinal(buf, 0, n)
-            dos.writeInt(ct.size)
-            dos.write(ct)
-            if (n < CHUNK_SIZE) break
+            val ciphertext = cipher.doFinal(buffer, 0, count)
+            stream.writeInt(ciphertext.size)
+            stream.write(ciphertext)
+            buffer.fill(0, 0, count)
+            count = 0
         }
-        dos.flush()
     }
 
     /**
@@ -90,17 +152,17 @@ object BackupCrypto {
         dis.readFully(salt)
         val baseNonce = ByteArray(NONCE_LEN)
         dis.readFully(baseNonce)
-        @Suppress("UNUSED_VARIABLE")
         val chunkSize = dis.readInt()
+        require(chunkSize == CHUNK_SIZE) { "Unsupported backup chunk size" }
         val key = deriveKey(password, salt)
 
         var index = 0L
         while (true) {
-            val len = try {
-                dis.readInt()
-            } catch (_: EOFException) {
-                break
-            }
+            val first = dis.read()
+            if (first < 0) break
+            val len = (first shl 24) or (dis.readUnsignedByte() shl 16) or
+                (dis.readUnsignedByte() shl 8) or dis.readUnsignedByte()
+            require(len in 17..(chunkSize + 16)) { "Invalid backup chunk length" }
             val ct = ByteArray(len)
             dis.readFully(ct)
             val nonce = deriveChunkNonce(baseNonce, index++)
