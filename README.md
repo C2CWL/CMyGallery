@@ -1,57 +1,20 @@
-# ReFra
-> An Android Gallery app built with Jetpack Compose.
-> 
-> The goal of this project is to create and bring the Gallery app everyone wants, with the features everyone needs. FOSS
+# CMy相册（CMyGallery）
 
-![Downloads](https://img.shields.io/github/downloads/IacobIonut01/Gallery/total?color=%23247EE0&label=Downloads)
-[![CI](https://github.com/IacobIonut01/Gallery/actions/workflows/nightly.yml/badge.svg?branch=main)](https://github.com/IacobIonut01/Gallery/actions/workflows/nightly.yml)
-![License](https://img.shields.io/github/license/IacobIonut01/Gallery?color=%23247EE0)
-[![Crowdin](https://badges.crowdin.net/gallery-compose/localized.svg)](https://crowdin.com/project/gallery-compose)
-![GitHub Repo stars](https://img.shields.io/github/stars/IacobIonut01/Gallery?color=%23247EE0)
+面向 Android 的独立开源相册。可浏览和整理照片、视频，使用本地保险库、照片编辑与智能分类。项目由 [C2CWL](https://github.com/C2CWL) 维护。
 
-![](./screenshots/preview.png)
-[![Crowdin](./screenshots/items/support_banner.png)](https://crowdin.com/project/gallery-compose)
-[![Community](./screenshots/items/community_banner.png)](https://t.me/GalleryCompose)
+- [发行版](https://github.com/C2CWL/CMyGallery/releases) · [问题反馈](https://github.com/C2CWL/CMyGallery/issues)
+- Android 应用 ID：`com.c2cwl.cmygallery`；以本仓库发布的 APK 为准。
 
-## Download
-[<img src="https://fdroid.gitlab.io/artwork/badge/get-it-on.png"
-    alt="Get it on F-Droid"
-    height="80">](https://f-droid.org/packages/com.dot.gallery)
-[<img 
-    alt='Get it on Google Play'
-    src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png'
-    height="80" />](https://play.google.com/store/apps/details?id=com.dot.gallery.gplay&pcampaignid=pcampaignidMKT-Other-global-all-co-prtnr-py-PartBadge-Mar2515-1)
-[<img 
-    alt='Get it on GitHub'
-    src='./screenshots/items/get-it-on-github.png'
-    height="80" />](https://github.com/IacobIonut01/Gallery/releases/latest)
-[<img
-    alt='Get it on Obtainium'
-    src='./screenshots/items/get-it-on-obtainium.png'
-    height="80" />](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/IacobIonut01/ReFra)
+## 从旧包切换
 
-## Support
-- Translate the project using the link from above
-- Donations:
-    - Use the links on the right side of the repo (Sponsor me)
-    - More options available in-app (Settings -> Donate)
-## Frequent Questions
-- Why 'ReFra'?
-    - Refra is a short form of 'refraction', which is the bending of light when it passes through different mediums. This app aims to refract our perception of media files, making them more accessible and easier to manage.
-- What is the `offline` variant?
-    - The `offline` variant is a version of the app with all online features removed — maps, cloud provider support (Immich, ownCloud, etc.), and any functionality that requires an internet connection, even on a local network. This is useful for users who want a fully self-contained gallery with no network permissions.
-- Why Google Play version is 'Paid'?
-    - It's just another way to support the project while getting back automatic updates via Google Play
-- Why Android 11 is the minimum version required?
-    - Some Media features and APIs require Android 11 as a minimum version [Trash feature, most APIs used in the app]
-- Will you support lower android versions?
-    - While this is not a priority right now, I do have in mind to include support for lower Android versions at a cost of reduced features. If anyone volntueers to do so before me can request a pull request.
-- Can I verify the downloaded APK file?
-    - Checksums of APKs are provided in the release notes. The signing certificate fingerprint is listed below:
-      - SHA-256: `78:46:05:DD:50:75:BE:05:82:78:A5:42:5C:BD:E5:21:31:62:CB:B4:59:1B:44:28:F4:4E:75:E0:8C:C6:43:8A`
-      - SHA-1: `AD:93:69:27:F2:3B:33:99:FC:C0:B2:8A:25:44:C8:1C:AA:42:B0:9A`
-      - MD5: `73:FC:3C:60:14:D3:69:6D:1B:DA:34:F1:BF:5A:33:3C`
-- Will you add [X] feature?
-    - Please open a new feature request under 'Issues' tab and if the feature will be considered useful and possible can be added.
-- Can you remove permission [X]?
-    - Several permissions (e.g. Internet connectivity, location) are for showing a map preview of your current photo location data. If you do not need this feature, you can download an `offline` release from the [Releases page](https://github.com/IacobIonut01/ReFra/releases).
+新应用 ID 会独立安装。先用旧包导出应用备份，再在新包恢复并核对收藏、设置和保险库。仅隐藏相册不等于加密；不要在验证恢复之前卸载旧包或删除原文件。原来保存在系统共享相册的照片不用重传。
+
+## 构建与来源
+
+需要 JDK 21 和项目指定的 Android SDK、NDK、CMake。可用 Gradle Wrapper 构建调试包：
+
+```sh
+./gradlew ':app:assembleArm64-v8aNoMLDebug'
+```
+
+本项目以 [ReFra 5.2.2](https://github.com/IacobIonut01/ReFra/releases/tag/5.2.2) 为基础独立维护，保留旧照片编辑器。原项目及第三方组件的版权和许可继续有效，详见 [LICENSE](LICENSE) 和 [来源与版权](NOTICE.md)。

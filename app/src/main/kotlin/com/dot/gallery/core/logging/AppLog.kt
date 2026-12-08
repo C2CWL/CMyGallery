@@ -362,7 +362,7 @@ object AppLog {
         runCatching {
             val file = File(logsDir, "$CRASH_PREFIX${System.currentTimeMillis()}.log")
             file.bufferedWriter(Charsets.UTF_8).use { w ->
-                w.appendLine("ReFra ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
+                w.appendLine("CMyGallery ${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})")
                 w.appendLine("Thread: ${thread.name}")
                 w.appendLine("Screen: ${currentScreen ?: "unknown"}")
                 w.appendLine()

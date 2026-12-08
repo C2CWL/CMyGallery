@@ -86,7 +86,7 @@ class GridMediaWidgetReceiver : AppWidgetProvider() {
             // factory instance.
             val serviceIntent = Intent(context, GridMediaWidgetService::class.java).apply {
                 putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                data = Uri.parse("refra-widget://grid/$appWidgetId")
+                data = Uri.parse("cmygallery-widget://grid/$appWidgetId")
             }
             views.setRemoteAdapter(R.id.widget_grid, serviceIntent)
             views.setEmptyView(R.id.widget_grid, R.id.widget_no_photo_text)

@@ -475,7 +475,7 @@ class ModelManager @Inject constructor(
         val REQUIRED_FILES: List<String> get() = ModelGroup.entries.flatMap { it.files }
 
         const val BASE_DOWNLOAD_URL =
-            "https://raw.githubusercontent.com/IacobIonut01/ReFra/refs/heads/main/ml-models/src/main/assets/"
+            "https://raw.githubusercontent.com/C2CWL/CMyGallery/6c4454f57da80489cbc13f1f8c5c2500ed5fd70c/ml-models/src/main/assets/"
 
         val EXPECTED_CHECKSUMS = mapOf(
             "visual_quant.onnx" to "a2fbb26b5f6ab5c79dd9bf99ab2dbac4711abc88dc2e20afc02a0827aa3d59c2",
