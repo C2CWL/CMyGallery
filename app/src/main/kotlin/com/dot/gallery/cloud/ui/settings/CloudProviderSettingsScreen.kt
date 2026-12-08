@@ -145,7 +145,7 @@ fun CloudProviderSettingsScreen(
                     enabled = !isDeleting,
                     onClick = { showDeleteDialog = false }
                 ) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -531,7 +531,7 @@ fun CloudProviderSettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDownloadEnableDialog = false }) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -565,7 +565,7 @@ fun CloudProviderSettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showRemoveCopiesDialog = false }) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -798,7 +798,7 @@ private fun SyncIntervalDialog(
         },
         confirmButton = {
             TextButton(onClick = onDismiss) {
-                Text(stringResource(android.R.string.cancel))
+                Text(stringResource(R.string.cancel))
             }
         }
     )

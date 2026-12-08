@@ -704,7 +704,7 @@ private fun ImportPasswordContent(
             Text(stringResource(R.string.backup_show_password), modifier = Modifier.padding(start = 4.dp))
         }
         BackupPrimaryButton(
-            text = stringResource(android.R.string.ok),
+            text = stringResource(R.string.yes),
             enabled = password.isNotBlank(),
             onClick = { onSubmit(password) }
         )

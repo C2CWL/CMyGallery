@@ -107,7 +107,7 @@ fun OptionsMenuStep(
                     Text(
                         text = ignoredAlbum.label
                             ?: ignoredAlbum.matchedAlbums.firstOrNull()
-                            ?: "Unknown",
+                            ?: stringResource(R.string.album_name_unknown),
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,

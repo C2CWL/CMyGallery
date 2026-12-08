@@ -29,7 +29,8 @@ data class LibraryCategoryPreview(
     val id: Long,
     val name: String,
     val mediaCount: Int,
-    val thumbnailMedia: Media.UriMedia? = null
+    val thumbnailMedia: Media.UriMedia? = null,
+    val isUserCreated: Boolean = true,
 )
 
 @Serializable

@@ -287,10 +287,10 @@ class ModelDownloadWorker @AssistedInject constructor(
     private fun createNotificationChannel() {
         val channel = NotificationChannel(
             CHANNEL_ID,
-            "AI Model Downloads",
+            appContext.getString(R.string.notification_ai_model_downloads),
             NotificationManager.IMPORTANCE_LOW
         ).apply {
-            description = "Downloads for AI model files"
+            description = appContext.getString(R.string.notification_ai_model_downloads_summary)
         }
         val notificationManager = appContext.getSystemService(NotificationManager::class.java)
         notificationManager.createNotificationChannel(channel)

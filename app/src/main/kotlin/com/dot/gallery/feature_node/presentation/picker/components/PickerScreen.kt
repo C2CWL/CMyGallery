@@ -1046,7 +1046,7 @@ private fun PickerSecurityInfoSheet(
                     applyHorizontalPadding = false,
                     applyBottomPadding = false,
                     applyInsets = false,
-                    text = stringResource(android.R.string.ok)
+                    text = stringResource(R.string.yes)
                 )
             }
         }

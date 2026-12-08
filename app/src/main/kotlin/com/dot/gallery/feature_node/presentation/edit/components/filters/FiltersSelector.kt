@@ -1,5 +1,7 @@
 package com.dot.gallery.feature_node.presentation.edit.components.filters
 
+import androidx.compose.ui.res.stringResource
+import com.dot.gallery.R
 import android.graphics.Bitmap
 import androidx.core.graphics.scale
 import androidx.compose.animation.core.animateDpAsState
@@ -106,6 +108,7 @@ fun FiltersSelector(
                     if (isSelected) 1f else 0f,
                     label = "strokeAlpha"
                 )
+                val filterLabel = stringResource(filter.labelRes)
                 val imageFilter = remember(filter) {
                     filter.createImageFilter()
                 }
@@ -130,11 +133,11 @@ fun FiltersSelector(
                         colorFilter = remember(imageFilter) {
                             imageFilter.colorMatrix()?.let { ColorFilter.colorMatrix(it) }
                         },
-                        contentDescription = imageFilter.name,
+                        contentDescription = filterLabel,
                         contentScale = ContentScale.Crop
                     )
                     Text(
-                        text = filter.name,
+                        text = filterLabel,
                         style = MaterialTheme.typography.bodyLarge.copy(fontSize = 18.sp),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -178,6 +181,7 @@ fun FiltersSelector(
                         if (isSelected) 1f else 0f,
                         label = "strokeAlpha_${filter.name}"
                     )
+                    val filterLabel = stringResource(filter.labelRes)
                     val imageFilter = remember(filter) {
                         filter.createImageFilter()
                     }
@@ -202,11 +206,11 @@ fun FiltersSelector(
                             colorFilter = remember(imageFilter) {
                                 imageFilter.colorMatrix()?.let { ColorFilter.colorMatrix(it) }
                             },
-                            contentDescription = imageFilter.name,
+                            contentDescription = filterLabel,
                             contentScale = ContentScale.Crop
                         )
                         Text(
-                            text = filter.name,
+                            text = filterLabel,
                             style = MaterialTheme.typography.bodyMedium,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -219,3 +223,28 @@ fun FiltersSelector(
         }
     }
 }
+private val ImageFilterTypes.labelRes: Int
+    get() = when (this) {
+        ImageFilterTypes.Original -> R.string.filter_label_original
+        ImageFilterTypes.Lite -> R.string.filter_label_lite
+        ImageFilterTypes.Playa -> R.string.filter_label_playa
+        ImageFilterTypes.Honey -> R.string.filter_label_honey
+        ImageFilterTypes.Isla -> R.string.filter_label_isla
+        ImageFilterTypes.Desert -> R.string.filter_label_desert
+        ImageFilterTypes.Clay -> R.string.filter_label_clay
+        ImageFilterTypes.Palma -> R.string.filter_label_palma
+        ImageFilterTypes.Blush -> R.string.filter_label_blush
+        ImageFilterTypes.Alpaca -> R.string.filter_label_alpaca
+        ImageFilterTypes.Modena -> R.string.filter_label_modena
+        ImageFilterTypes.West -> R.string.filter_label_west
+        ImageFilterTypes.Metro -> R.string.filter_label_metro
+        ImageFilterTypes.Reel -> R.string.filter_label_reel
+        ImageFilterTypes.Bazaar -> R.string.filter_label_bazaar
+        ImageFilterTypes.Ollie -> R.string.filter_label_ollie
+        ImageFilterTypes.Onyx -> R.string.filter_label_onyx
+        ImageFilterTypes.Eiffel -> R.string.filter_label_eiffel
+        ImageFilterTypes.Vogue -> R.string.filter_label_vogue
+        ImageFilterTypes.Vista -> R.string.filter_label_vista
+        ImageFilterTypes.Astro -> R.string.filter_label_astro
+        ImageFilterTypes.Negative -> R.string.filter_label_negative
+    }

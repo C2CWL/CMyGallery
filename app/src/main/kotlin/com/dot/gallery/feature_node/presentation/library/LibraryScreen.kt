@@ -1,5 +1,6 @@
 package com.dot.gallery.feature_node.presentation.library
 
+import com.dot.gallery.feature_node.presentation.classifier.categoryDisplayName
 import android.view.HapticFeedbackConstants
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContentScope
@@ -890,7 +891,7 @@ internal fun LibraryScreenContent(
                                                     modifier = Modifier.fillMaxSize(),
                                                     contentScale = ContentScale.Crop,
                                                     model = thumbnailMedia.getUri(),
-                                                    contentDescription = preview.name,
+                                                    contentDescription = categoryDisplayName(preview.name, preview.isUserCreated),
                                                     requestBuilderTransform = {
                                                         it.signature(
                                                             GlideInvalidation.signature(
@@ -932,7 +933,7 @@ internal fun LibraryScreenContent(
                                                 horizontalAlignment = Alignment.CenterHorizontally
                                             ) {
                                                 Text(
-                                                    text = preview.name,
+                                                    text = categoryDisplayName(preview.name, preview.isUserCreated),
                                                     style = MaterialTheme.typography.titleMedium,
                                                     color = Color.White,
                                                     fontWeight = FontWeight.SemiBold,

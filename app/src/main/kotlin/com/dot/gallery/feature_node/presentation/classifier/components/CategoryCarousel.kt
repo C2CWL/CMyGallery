@@ -5,6 +5,7 @@
 
 package com.dot.gallery.feature_node.presentation.classifier.components
 
+import com.dot.gallery.feature_node.presentation.classifier.categoryDisplayName
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -113,7 +114,7 @@ fun CategoryCarousel(
                             modifier = Modifier.fillMaxSize(),
                             contentScale = ContentScale.Crop,
                             model = categoryMedia.thumbnailMedia.getUri(),
-                            contentDescription = categoryMedia.category.name,
+                            contentDescription = categoryDisplayName(categoryMedia.category.name, categoryMedia.category.isUserCreated),
                             requestBuilderTransform = {
                                 it.signature(GlideInvalidation.signature(categoryMedia.thumbnailMedia))
                             }
@@ -149,7 +150,7 @@ fun CategoryCarousel(
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            text = categoryMedia.category.name,
+                            text = categoryDisplayName(categoryMedia.category.name, categoryMedia.category.isUserCreated),
                             style = MaterialTheme.typography.titleMedium,
                             color = Color.White,
                             fontWeight = FontWeight.SemiBold,

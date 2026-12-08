@@ -555,12 +555,13 @@ private fun TemplateChipsSection(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Category.DEFAULT_CATEGORIES.forEach { template ->
+                val displayName = categoryDisplayName(template.name, isUserCreated = false)
                 FilterChip(
                     selected = false,
-                    onClick = { onTemplateSelected(template) },
+                    onClick = { onTemplateSelected(template.copy(name = displayName)) },
                     label = {
                         Text(
-                            text = template.name,
+                            text = displayName,
                             style = MaterialTheme.typography.labelLarge
                         )
                     },

@@ -94,7 +94,7 @@ fun CategoryViewScreen(
 
     val mediaState = viewModel.mediaByCategoryId.collectAsStateWithLifecycle()
     val category by viewModel.categoryDetails.collectAsStateWithLifecycle()
-    val categoryName = category?.name ?: ""
+    val categoryName = categoryDisplayName(category?.name.orEmpty(), category?.isUserCreated ?: true)
 
     MediaScreen(
         albumName = categoryName,
