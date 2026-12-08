@@ -221,7 +221,7 @@ fun SharedLinksScreen() {
             },
             dismissButton = {
                 OutlinedButton(onClick = { linkToDelete = null }) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -710,7 +710,7 @@ private fun EditSharedLinkSheet(
                     onClick = onDismiss,
                     modifier = Modifier.weight(1f)
                 ) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.cancel))
                 }
                 Button(
                     onClick = {

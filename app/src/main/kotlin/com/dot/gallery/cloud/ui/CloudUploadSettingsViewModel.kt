@@ -238,7 +238,7 @@ class CloudUploadSettingsViewModel @Inject constructor(
                     }
                     _dedupState.value = _dedupState.value.copy(
                         totalCount = localMedia.size,
-                        message = "Computing hashes for ${localMedia.size} items…"
+                        message = context.getString(R.string.cloud_hash_preparing, localMedia.size)
                     )
 
                     // Compute hashes in chunks
@@ -251,13 +251,13 @@ class CloudUploadSettingsViewModel @Inject constructor(
                         if (idx % 50 == 0) {
                             _dedupState.value = _dedupState.value.copy(
                                 scannedCount = idx + 1,
-                                message = "Hashing ${idx + 1}/${localMedia.size}…"
+                                message = context.getString(R.string.cloud_hash_progress, idx + 1, localMedia.size)
                             )
                         }
                     }
 
                     _dedupState.value = _dedupState.value.copy(
-                        message = "Checking ${mediaWithHashes.size} items against cloud…"
+                        message = context.getString(R.string.cloud_hash_checking, mediaWithHashes.size)
                     )
 
                     val duplicateMedia = mutableListOf<Media.UriMedia>()
@@ -293,7 +293,7 @@ class CloudUploadSettingsViewModel @Inject constructor(
                 } catch (e: Exception) {
                     _dedupState.value = DedupState(
                         isScanning = false,
-                        message = "Scan failed: ${e.message}"
+                        message = context.getString(R.string.cloud_hash_failed, e.localizedMessage ?: context.getString(R.string.error_detail_unknown))
                     )
                 }
             }

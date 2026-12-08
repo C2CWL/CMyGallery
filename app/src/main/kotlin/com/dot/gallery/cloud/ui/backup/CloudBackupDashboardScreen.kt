@@ -443,19 +443,19 @@ private fun HeroDashboard(
         Row(modifier = Modifier.fillMaxWidth()) {
             StatColumn(
                 value = verifiedCount,
-                label = "Verified",
+                label = stringResource(R.string.cloud_backup_verified),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.weight(1f)
             )
             StatColumn(
                 value = assumedCount,
-                label = "Assumed",
+                label = stringResource(R.string.cloud_backup_assumed),
                 color = MaterialTheme.colorScheme.tertiary,
                 modifier = Modifier.weight(1f)
             )
             StatColumn(
                 value = unknownCount,
-                label = "Unknown",
+                label = stringResource(R.string.cloud_backup_unknown),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.weight(1f)
             )

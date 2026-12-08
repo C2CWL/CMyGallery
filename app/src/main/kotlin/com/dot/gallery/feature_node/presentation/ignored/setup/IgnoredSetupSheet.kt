@@ -808,31 +808,29 @@ private fun ConfirmationStepContent(
     val albumsText = stringResource(R.string.albums)
     val timelineText = stringResource(R.string.timeline)
     val albumsAndTimelineText = stringResource(R.string.albums_and_timeline)
+    val unknownScopeText = stringResource(R.string.ignore_scope_unknown)
 
     val locationText by remember(
         uiState.location,
         albumsText,
         timelineText,
-        albumsAndTimelineText
+        albumsAndTimelineText,
+        unknownScopeText,
     ) {
         derivedStateOf {
             when (uiState.location) {
                 IgnoredAlbum.ALBUMS_ONLY -> albumsText
                 IgnoredAlbum.TIMELINE_ONLY -> timelineText
                 IgnoredAlbum.ALBUMS_AND_TIMELINE -> albumsAndTimelineText
-                else -> "Unknown"
+                else -> unknownScopeText
             }
         }
     }
 
-    val typeText by remember(uiState.type) {
-        derivedStateOf {
-            when (val type = uiState.type) {
-                is IgnoredType.SINGLE -> type.selectedAlbum?.label ?: "Single Album"
-                is IgnoredType.MULTIPLE -> "${type.selectedAlbums.size} albums"
-                is IgnoredType.REGEX -> type.regex
-            }
-        }
+    val typeText = when (val type = uiState.type) {
+        is IgnoredType.SINGLE -> type.selectedAlbum?.label ?: stringResource(R.string.ignore_single_album_fallback)
+        is IgnoredType.MULTIPLE -> stringResource(R.string.ignore_selected_albums_count, type.selectedAlbums.size)
+        is IgnoredType.REGEX -> type.regex
     }
 
     val typeIcon by remember(uiState.type) {

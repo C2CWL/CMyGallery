@@ -266,7 +266,7 @@ fun SessionLogsScreen(
                         showRangeDialog = false
                     }
                 ) {
-                    Text(stringResource(android.R.string.ok))
+                    Text(stringResource(R.string.yes))
                 }
             },
             dismissButton = {

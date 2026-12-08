@@ -5,6 +5,7 @@
 
 package com.dot.gallery.cloud.ui
 
+import com.dot.gallery.R
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -747,7 +748,7 @@ class CloudAccountsViewModel @Inject constructor(
         viewModelScope.launch {
             val provider = registry.getByConfigId(configId) as? RemoteMediaProvider ?: return@launch
             _syncProgress.value = _syncProgress.value + (configId to SyncProgress(
-                isSyncing = true, message = "Fetching media..."
+                isSyncing = true, message = appContext.getString(R.string.cloud_fetching_media)
             ))
             try {
                 val mediaCount = fetchAllCloudIndexPages(
@@ -756,12 +757,12 @@ class CloudAccountsViewModel @Inject constructor(
                     fetchPage = { page, pageSize -> provider.getRemoteAssets(page, pageSize).first() },
                     onPage = { _, total ->
                         _syncProgress.value = _syncProgress.value + (configId to SyncProgress(
-                            isSyncing = true, mediaCount = total, message = "Synced $total media items..."
+                            isSyncing = true, mediaCount = total, message = appContext.getString(R.string.cloud_fetched_media_progress, total)
                         ))
                     }
                 ).getOrThrow()
                 _syncProgress.value = _syncProgress.value + (configId to SyncProgress(
-                    isSyncing = true, mediaCount = mediaCount, message = "Fetching albums..."
+                    isSyncing = true, mediaCount = mediaCount, message = appContext.getString(R.string.cloud_fetching_albums)
                 ))
                 var albumCount = 0
                 provider.getRemoteAlbums().collect { resource ->
@@ -771,13 +772,13 @@ class CloudAccountsViewModel @Inject constructor(
                 }
                 _syncProgress.value = _syncProgress.value + (configId to SyncProgress(
                     isSyncing = false, mediaCount = mediaCount, albumCount = albumCount,
-                    message = "Done: $mediaCount media, $albumCount albums"
+                    message = appContext.getString(R.string.cloud_fetch_success, mediaCount, albumCount)
                 ))
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 _syncProgress.value = _syncProgress.value + (configId to SyncProgress(
-                    isSyncing = false, message = "Sync failed: ${e.message}"
+                    isSyncing = false, message = appContext.getString(R.string.cloud_sync_failed, e.localizedMessage ?: appContext.getString(R.string.error_detail_unknown))
                 ))
             }
         }

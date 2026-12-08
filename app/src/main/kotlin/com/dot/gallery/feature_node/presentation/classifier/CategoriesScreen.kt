@@ -383,7 +383,7 @@ private fun CategoryGridItem(
                 modifier = Modifier.fillMaxSize(),
                 contentScale = ContentScale.Crop,
                 model = media.getUri(),
-                contentDescription = categoryWithCount.name,
+                contentDescription = categoryDisplayName(categoryWithCount.name, categoryWithCount.isUserCreated),
                 requestBuilderTransform = {
                     it.signature(GlideInvalidation.signature(media))
                 }
@@ -419,7 +419,7 @@ private fun CategoryGridItem(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(
-                text = categoryWithCount.name,
+                text = categoryDisplayName(categoryWithCount.name, categoryWithCount.isUserCreated),
                 style = MaterialTheme.typography.titleMedium,
                 color = Color.White,
                 fontWeight = FontWeight.SemiBold,

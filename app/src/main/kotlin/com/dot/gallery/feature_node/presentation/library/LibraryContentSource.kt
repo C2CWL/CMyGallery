@@ -688,6 +688,7 @@ class LibraryContentSource internal constructor(
                     LibraryCategoryPreview(
                         id = it.category.id,
                         name = it.category.name,
+                        isUserCreated = it.category.isUserCreated,
                         mediaCount = it.category.mediaCount,
                         thumbnailMedia = it.thumbnailMedia
                     )

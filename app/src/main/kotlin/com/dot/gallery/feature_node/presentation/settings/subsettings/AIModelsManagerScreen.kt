@@ -566,7 +566,13 @@ private fun CategoriesPreview() {
         MaterialTheme.colorScheme.tertiaryContainer,
         MaterialTheme.colorScheme.surfaceVariant,
     )
-    val categories = listOf("Nature", "Food", "People", "Travel", "Pets")
+    val categories = listOf(
+        stringResource(R.string.category_builtin_nature),
+        stringResource(R.string.category_builtin_food),
+        stringResource(R.string.category_builtin_people),
+        stringResource(R.string.category_builtin_travel),
+        stringResource(R.string.category_builtin_animals),
+    )
     val fadeColor = MaterialTheme.colorScheme.surfaceContainer
     Box(
         modifier = Modifier

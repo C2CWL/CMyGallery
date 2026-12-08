@@ -376,7 +376,7 @@ fun CloudUploadSettingsScreen(
             },
             dismissButton = {
                 TextButton(onClick = { showDeleteLocalConfirm = false }) {
-                    Text(stringResource(android.R.string.cancel))
+                    Text(stringResource(R.string.cancel))
                 }
             }
         )
@@ -421,7 +421,7 @@ fun CloudUploadSettingsScreen(
                         showDedupDialog = false
                         viewModel.clearDedupState()
                     }) {
-                        Text(stringResource(android.R.string.cancel))
+                        Text(stringResource(R.string.cancel))
                     }
                 }
             }

@@ -5,6 +5,8 @@
 
 package com.dot.gallery.feature_node.presentation.settings.components
 
+import com.dot.gallery.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -186,7 +188,7 @@ fun <T> SwitchPreferenceDetailScreen(
                                 preview(variant)
                             }
                             Text(
-                                text = if (variant) "On" else "Off",
+                                text = stringResource(if (variant) R.string.preview_toggle_on else R.string.preview_toggle_off),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (isActive) FontWeight.Bold else FontWeight.Normal,
                                 color = if (isActive) MaterialTheme.colorScheme.primary

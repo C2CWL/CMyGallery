@@ -1,5 +1,7 @@
 package com.dot.gallery.feature_node.domain.model
 
+import androidx.compose.ui.res.stringResource
+import com.dot.gallery.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
@@ -47,7 +49,8 @@ fun rememberLocationData(
             }
         }
     }
-    return remember(exifMetadata, locationName) {
+    val unknownLocation = stringResource(R.string.unknown_location)
+    return remember(exifMetadata, locationName, unknownLocation) {
         exifMetadata?.let {
             if (it.gpsLatitude == null || it.gpsLongitude == null ||
                 isRedactedCoordinate(it.gpsLatitude, it.gpsLongitude)
@@ -55,7 +58,7 @@ fun rememberLocationData(
             LocationData(
                 latitude = it.gpsLatitude,
                 longitude = it.gpsLongitude,
-                location = locationName ?: "Unknown"
+                location = locationName ?: unknownLocation
             )
         }
     }

@@ -193,7 +193,7 @@ fun SlideshowSettingsScreen() {
             },
             confirmButton = {
                 TextButton(onClick = { showTransitionDialog = false }) {
-                    Text(stringResource(android.R.string.ok))
+                    Text(stringResource(R.string.yes))
                 }
             }
         )

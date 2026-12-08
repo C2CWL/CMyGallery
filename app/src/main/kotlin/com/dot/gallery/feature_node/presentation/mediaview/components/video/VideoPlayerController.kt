@@ -425,7 +425,7 @@ fun VideoPlayerController(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "${precisionLevel}× fine",
+                        text = stringResource(R.string.video_scrub_fine_precision, precisionLevel),
                         style = MaterialTheme.typography.labelMedium,
                         color = Color.White,
                         fontWeight = FontWeight.SemiBold,

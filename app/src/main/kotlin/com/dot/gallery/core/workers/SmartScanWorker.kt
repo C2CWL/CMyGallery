@@ -383,7 +383,7 @@ class SmartScanWorker @AssistedInject constructor(
             .setSilent(true)
             .addAction(
                 0,
-                appContext.getString(android.R.string.cancel),
+                appContext.getString(R.string.cancel),
                 workManager.createCancelPendingIntent(id)
             )
             .build()
