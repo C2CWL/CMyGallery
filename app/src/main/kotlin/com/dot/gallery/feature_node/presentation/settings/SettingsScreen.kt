@@ -6,6 +6,9 @@
 package com.dot.gallery.feature_node.presentation.settings
 
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Backup
 import androidx.compose.material.icons.outlined.BugReport
@@ -21,19 +24,30 @@ import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dot.gallery.R
 import com.dot.gallery.core.LocalEventHandler
 import com.dot.gallery.core.Position
 import com.dot.gallery.core.Settings
 import com.dot.gallery.core.SettingsEntity
 import com.dot.gallery.core.navigate
+import com.dot.gallery.core.presentation.components.AppSearchField
+import com.dot.gallery.feature_node.presentation.help.data.SettingsSearchRegistry
 import com.dot.gallery.feature_node.presentation.settings.components.BaseSettingsScreen
 import com.dot.gallery.feature_node.presentation.settings.components.CustomCircleIcon
 import com.dot.gallery.feature_node.presentation.settings.components.SettingsAppHeader
@@ -212,9 +226,62 @@ fun SettingsScreen() {
         Toast.makeText(context, unlockedMessage, Toast.LENGTH_LONG).show()
     }
 
+    var query by rememberSaveable { mutableStateOf("") }
+    val isSearching = query.isNotBlank()
+    val eventHandler = LocalEventHandler.current
+    val focusManager = LocalFocusManager.current
+    val listState = rememberLazyListState()
+    val hasCloudProviders = remember { ProviderType.hasAnyRemoteProvider() }
+    val registeredSettings by SettingsSearchRegistry.entries.collectAsStateWithLifecycle()
+    val resources = LocalResources.current
+    val rankedResults = if (isSearching) {
+        val entries = remember(context, resources.configuration, hasCloudProviders, developerMode, registeredSettings) {
+            buildDashboardSettingsSearchIndex(context, hasCloudProviders, developerMode)
+        }
+        remember(query, entries) { findSettings(entries, query) }
+    } else emptyList()
+    val noResults = stringResource(R.string.settings_search_empty)
+    val searchSettings = remember(rankedResults, noResults, eventHandler, focusManager) {
+        mutableStateListOf<SettingsEntity>().apply {
+            if (rankedResults.isEmpty()) {
+                add(SettingsEntity.Preference(title = noResults, enabled = false))
+            } else {
+                rankedResults.forEach { result ->
+                    add(SettingsEntity.Preference(
+                        title = result.title,
+                        summary = result.section.takeUnless { it == result.title },
+                        onClick = {
+                            focusManager.clearFocus()
+                            eventHandler.navigate(result.route)
+                        }
+                    ))
+                }
+            }
+        }
+    }
+    BackHandler(enabled = isSearching) {
+        focusManager.clearFocus()
+        query = ""
+    }
+    LaunchedEffect(query) {
+        if (isSearching) listState.scrollToItem(0)
+    }
+
     BaseSettingsScreen(
         title = stringResource(R.string.settings_title),
-        topContent = if (!bannerDismissed) {
+        searchField = {
+            AppSearchField(
+                query = query,
+                onQueryChange = { query = it },
+                hint = stringResource(R.string.settings_search_hint),
+                modifier = Modifier
+                    .padding(start = 16.dp, end = 16.dp, bottom = 8.dp)
+                    .testTag("settings_search_field"),
+            )
+        },
+        listState = listState,
+        focusFirstSetting = !isSearching,
+        topContent = if (!isSearching && !bannerDismissed) {
             {
                 SettingsAppHeader(
                     onDismiss = { bannerDismissed = true },
@@ -223,7 +290,7 @@ fun SettingsScreen() {
                 )
             }
         } else null,
-        bottomContent = if (bannerDismissed) {
+        bottomContent = if (!isSearching && bannerDismissed) {
             {
                 SettingsAppHeaderCompact(
                     onRestore = { bannerDismissed = false },
@@ -232,7 +299,7 @@ fun SettingsScreen() {
                 )
             }
         } else null,
-        settingsList = rememberDashboardSettings(developerMode),
+        settingsList = if (isSearching) searchSettings else rememberDashboardSettings(developerMode),
         settingsBuilder = { setting, index, modifier ->
             SettingsItem(
                 item = setting,

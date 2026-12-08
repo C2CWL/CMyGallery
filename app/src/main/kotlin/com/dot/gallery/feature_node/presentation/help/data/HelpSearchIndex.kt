@@ -50,14 +50,16 @@ object HelpSearchIndex {
     fun build(context: Context): List<HelpSearchItem> {
         val items = ArrayList<HelpSearchItem>(320)
         items += tipItems(context)
-        val settingEntries = settingItems(context)
-        val toggleEntries = toggleItems(context)
-        items += settingEntries
-        items += toggleEntries
-        items += harvestedToggleItems(context, settingEntries + toggleEntries)
+        items += buildSettings(context)
         items += quickActionItems(context)
         items += changelogItems(context)
         return items
+    }
+
+    /** Settings only, with a cold-start catalog plus titles observed in live settings screens. */
+    fun buildSettings(context: Context): List<HelpSearchItem> {
+        val entries = settingItems(context) + toggleItems(context)
+        return entries + harvestedToggleItems(context, entries)
     }
 
     /**
