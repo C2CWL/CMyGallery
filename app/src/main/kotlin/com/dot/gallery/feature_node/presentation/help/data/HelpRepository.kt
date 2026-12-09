@@ -342,7 +342,7 @@ object HelpRepository {
             ), sinceVersion = "4.0.0"),
         HelpTip(id = "view_video", title = R.string.help_tip_view_video_title, subtitle = R.string.help_tip_view_video_subtitle,
             icon = HelpIcon.ofVector(Icons.Outlined.Collections), category = HelpCategory.VIEWING,
-            deepLink = Screen.SettingsMediaViewerScreen(),
+            deepLink = Screen.VideoPlaybackSettingsScreen(),
             pages = listOf(
                 TutorialPage(title = R.string.help_tip_view_video_p1_title, description = R.string.help_tip_view_video_p1_desc, previewType = PreviewType.MEDIA_VIEWER),
                 TutorialPage(title = R.string.help_tip_view_video_p2_title, description = R.string.help_tip_view_video_p2_desc, steps = listOf(R.string.help_tip_view_video_p2_s1, R.string.help_tip_view_video_p2_s2, R.string.help_tip_view_video_p2_s3, R.string.help_tip_view_video_p2_s4))
@@ -411,7 +411,7 @@ object HelpRepository {
             ), sinceVersion = "5.1.0"),
         HelpTip(id = "view_hdr_video", title = R.string.help_tip_view_hdr_video_title, subtitle = R.string.help_tip_view_hdr_video_subtitle,
             icon = HelpIcon.ofVector(Icons.Outlined.Movie), category = HelpCategory.VIEWING,
-            deepLink = Screen.SettingsMediaViewerScreen(),
+            deepLink = Screen.VideoPlaybackSettingsScreen(),
             pages = listOf(
                 TutorialPage(title = R.string.help_tip_view_hdr_video_p1_title, description = R.string.help_tip_view_hdr_video_p1_desc, steps = listOf(R.string.help_tip_view_hdr_video_p1_s1, R.string.help_tip_view_hdr_video_p1_s2, R.string.help_tip_view_hdr_video_p1_s3, R.string.help_tip_view_hdr_video_p1_s4), previewType = PreviewType.VIDEO_CONTROLS)
             ), sinceVersion = "5.2.2")
@@ -479,11 +479,11 @@ object HelpRepository {
             ), sinceVersion = "4.1.2"),
         HelpTip(id = "viewer_auto_play", title = R.string.help_tip_viewer_auto_play_title, subtitle = R.string.help_tip_viewer_auto_play_subtitle,
             icon = HelpIcon.ofVector(Icons.Outlined.Collections), category = HelpCategory.VIEWER_SETTINGS,
-            deepLink = Screen.SettingsMediaViewerScreen(),
+            deepLink = Screen.VideoPlaybackSettingsScreen(),
             pages = listOf(TutorialPage(title = R.string.help_tip_viewer_auto_play_p1_title, description = R.string.help_tip_viewer_auto_play_p1_desc, steps = listOf(R.string.help_tip_viewer_auto_play_p1_s1, R.string.help_tip_viewer_auto_play_p1_s2))), sinceVersion = "4.0.0"),
         HelpTip(id = "viewer_auto_hide_video", title = R.string.help_tip_viewer_auto_hide_video_title, subtitle = R.string.help_tip_viewer_auto_hide_video_subtitle,
             icon = HelpIcon.ofVector(Icons.Outlined.Collections), category = HelpCategory.VIEWER_SETTINGS,
-            deepLink = Screen.SettingsMediaViewerScreen(),
+            deepLink = Screen.VideoPlaybackSettingsScreen(),
             pages = listOf(TutorialPage(title = R.string.help_tip_viewer_auto_hide_video_p1_title, description = R.string.help_tip_viewer_auto_hide_video_p1_desc, steps = listOf(R.string.help_tip_viewer_auto_hide_video_p1_s1, R.string.help_tip_viewer_auto_hide_video_p1_s2, R.string.help_tip_viewer_auto_hide_video_p1_s3))), sinceVersion = "4.0.0"),
         HelpTip(id = "viewer_date_header", title = R.string.help_tip_viewer_date_header_title, subtitle = R.string.help_tip_viewer_date_header_subtitle,
             icon = HelpIcon.ofVector(Icons.Outlined.Collections), category = HelpCategory.VIEWER_SETTINGS,
@@ -504,7 +504,7 @@ object HelpRepository {
             ), sinceVersion = "4.3.0"),
         HelpTip(id = "video_fix_black", title = R.string.help_tip_video_fix_black_title, subtitle = R.string.help_tip_video_fix_black_subtitle,
             icon = HelpIcon.ofVector(Icons.Outlined.Movie), category = HelpCategory.VIEWER_SETTINGS,
-            deepLink = Screen.SettingsMediaViewerScreen(),
+            deepLink = Screen.VideoPlaybackSettingsScreen(),
             pages = listOf(
                 TutorialPage(title = R.string.help_tip_video_fix_black_p1_title, description = R.string.help_tip_video_fix_black_p1_desc)
             ), sinceVersion = "5.0.3"),

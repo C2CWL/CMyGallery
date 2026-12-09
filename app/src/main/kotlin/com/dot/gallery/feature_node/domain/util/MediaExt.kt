@@ -391,33 +391,32 @@ private val HDR_SUFFIX_REGEX = Regex("_HDR$", RegexOption.IGNORE_CASE)
  * - Sony burst:             DSC_0007_BURST20151021072800123.jpg → 20151021072800123
  */
 val Media.groupBaseName: String
-    get() {
-        // Strip the file extension
-        val nameWithoutExt = label.substringBeforeLast(".")
-        // Try manufacturer-specific burst patterns first
-        for (pattern in BURST_PATTERNS) {
-            val match = pattern.matchEntire(nameWithoutExt)
-            if (match != null) {
-                return match.groups["key"]?.value ?: nameWithoutExt
-            }
-        }
-        // Fall back to generic suffix stripping for RAW pairs, edits, etc.
-        return nameWithoutExt
-            // Pixel-style dot-separated suffixes
-            .replace(PIXEL_SUFFIX_REGEX, "")
-            // Copy / duplicate suffixes
-            .replace(COPY_PARENS_REGEX, "")           // (1), (2), etc.
-            .replace(COPY_TILDE_REGEX, "")                 // ~2, ~3, etc.
-            // Edit suffixes
-            .replace(EDITED_UNDERSCORE_REGEX, "")
-            .replace(EDITED_DASH_REGEX, "")
-            // Burst / cover suffixes (generic, after manufacturer-specific failed)
-            .replace(COVER_SUFFIX_REGEX, "")
-            .replace(BURST_SUFFIX_REGEX, "")
-            // HDR suffix
-            .replace(HDR_SUFFIX_REGEX, "")
-            .trim()
+    get() = groupBaseNameOf(label)
+
+internal fun groupBaseNameOf(label: String): String {
+    val nameWithoutExt = label.substringBeforeLast('.')
+    val burstPattern = when {
+        nameWithoutExt.startsWith("IMG_") && "_BURST" in nameWithoutExt -> BURST_PATTERNS[0]
+        nameWithoutExt.firstOrNull()?.let { it in '0'..'9' } == true -> BURST_PATTERNS[1]
+        nameWithoutExt.startsWith("DSC") -> BURST_PATTERNS[2]
+        else -> null
     }
+    burstPattern?.matchEntire(nameWithoutExt)?.let { match ->
+        return match.groups["key"]?.value ?: nameWithoutExt
+    }
+
+    var result = nameWithoutExt
+    if ('.' in result) result = result.replace(PIXEL_SUFFIX_REGEX, "")
+    if (')' in result) result = result.replace(COPY_PARENS_REGEX, "")
+    if ('~' in result) result = result.replace(COPY_TILDE_REGEX, "")
+    // Use contains, not endsWith: JVM regex `$` also matches before a final line terminator.
+    if (result.contains("_edited", ignoreCase = true)) result = result.replace(EDITED_UNDERSCORE_REGEX, "")
+    if (result.contains("-edited", ignoreCase = true)) result = result.replace(EDITED_DASH_REGEX, "")
+    if (result.contains("_cover", ignoreCase = true)) result = result.replace(COVER_SUFFIX_REGEX, "")
+    if (result.contains("_burst", ignoreCase = true)) result = result.replace(BURST_SUFFIX_REGEX, "")
+    if (result.contains("_hdr", ignoreCase = true)) result = result.replace(HDR_SUFFIX_REGEX, "")
+    return result.trim()
+}
 
 /**
  * Group key combines the base filename with the relative path

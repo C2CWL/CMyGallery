@@ -237,7 +237,7 @@
     <string name="help_tip_view_video_p1_desc">视频使用全功能播放器播放：播放/ 暂停，寻找栏目，进度跟踪，以及速度控制。点击屏幕以显示或隐藏回放控制。播放器支持大多数视频格式，包括 MP4, WebM，和 MKV。Audio通过您的设备扬声器或连接的耳机播放。</string>
     <string name="help_tip_view_video_p2_title">视频设置</string>
     <string name="help_tip_view_video_p2_desc">定制您的视频体验。打开视频时自动播放会自动启动视频。视频播放时音频焦点会暂停您的音乐。自动隐藏 UI会为类似电影体验开始播放时清除控件。所有这些都可以根据您的喜好进行调整。</string>
-    <string name="help_tip_view_video_p2_s1">转到设置 → 媒体查看器</string>
+    <string name="help_tip_view_video_p2_s1">打开设置 → 媒体查看器 → 视频播放选项</string>
     <string name="help_tip_view_video_p2_s2">切换自动播放的“自动播放视频 ”</string>
     <string name="help_tip_view_video_p2_s3">切换“带音频焦点” 以暂停背景音乐</string>
     <string name="help_tip_view_video_p2_s4">切换“在视频播放中自动隐藏 UI ”，用于浸入式观看</string>
@@ -357,13 +357,13 @@
     <string name="help_tip_viewer_auto_play_subtitle">视频打开后会自动播放</string>
     <string name="help_tip_viewer_auto_play_p1_title">自动播放</string>
     <string name="help_tip_viewer_auto_play_p1_desc">启用时，视频在您向它们刷新或点击打开时立即开始播放。如果您喜欢手动按下播放，例如在公开浏览或在有限的数据连接上浏览，视频仍然会在自动播放关闭时显示缩略图预览。</string>
-    <string name="help_tip_viewer_auto_play_p1_s1">转到设置 → 媒体查看器</string>
+    <string name="help_tip_viewer_auto_play_p1_s1">打开设置 → 媒体查看器 → 视频播放选项</string>
     <string name="help_tip_viewer_auto_play_p1_s2">切换“自动播放视频 ”</string>
     <string name="help_tip_viewer_auto_hide_video_title">视频播放自动隐藏 UI</string>
     <string name="help_tip_viewer_auto_hide_video_subtitle">当视频开始播放时隐藏控件</string>
     <string name="help_tip_viewer_auto_hide_video_p1_title">自动隐藏 UI</string>
     <string name="help_tip_viewer_auto_hide_video_p1_desc">当一个视频开始播放时，工具栏和控件会自动淡出，以获得无干扰的观看体验。点击屏幕上的任何位置，将控件带回。这会产生一种电影般的感觉，特别是对更长的视频。如果您更喜欢控制，则禁用此功能。</string>
-    <string name="help_tip_viewer_auto_hide_video_p1_s1">转到设置 → 媒体查看器</string>
+    <string name="help_tip_viewer_auto_hide_video_p1_s1">打开设置 → 媒体查看器 → 视频播放选项</string>
     <string name="help_tip_viewer_auto_hide_video_p1_s2">切换“在视频播放中自动隐藏 UI ”</string>
     <string name="help_tip_viewer_auto_hide_video_p1_s3">随时按下屏幕再次显示控件</string>
     <string name="help_tip_viewer_date_header_title">在查看器中显示日期标题</string>
@@ -1141,7 +1141,7 @@
     <string name="help_tip_video_fix_black_title">在隐藏中修复黑色视频</string>
     <string name="help_tip_video_fix_black_subtitle">栏杆藏起来时，别把视频弄黑了</string>
     <string name="help_tip_video_fix_black_p1_title">保持视频可见</string>
-    <string name="help_tip_video_fix_black_p1_desc">在一些设备（尤其是三星）上，一个播放视频可以在系统栏显示或隐藏时被黑掉，即使它继续播放。启用媒体查看器QQ Video Player QQ \'Fix Black video在隐藏中\'，在每条栏的更改上对玩家表面进行重新封装，默认是三星设备关闭在其他地方——如果你不需要，就关闭它。</string>
+    <string name="help_tip_video_fix_black_p1_desc">部分设备（尤其是三星设备）在系统栏显示或隐藏时可能出现视频黑屏，但视频仍在播放。可在媒体查看器 → 视频播放选项中开启此项，让播放器在系统栏变化时重新绑定画面。三星设备默认开启，其他设备默认关闭。</string>
 
 
     <!-- HELP SEARCH -->
@@ -1475,7 +1475,7 @@
     <string name="help_tip_view_hdr_video_subtitle">Dolby Vision、HDR10和HLG关于HDR的展示</string>
     <string name="help_tip_view_hdr_video_p1_title">《人类发展报告》全文中的录像</string>
     <string name="help_tip_view_hdr_video_p1_desc">在可以显示的HDR中，与Dolby Vision,HDR10或HLG音轨的视频以真实的HDR亮度和色彩进行播放，而不是将音调映射到SDR上。细节表中的视频格式行显示检测到的格式，没有解码器的Dolby Vision配置被报告为不支持，而不是用错误的颜色渲染。</string>
-    <string name="help_tip_view_hdr_video_p1_s1">转到设置 → 媒体查看器</string>
+    <string name="help_tip_view_hdr_video_p1_s1">打开设置 → 媒体查看器 → 视频播放选项</string>
     <string name="help_tip_view_hdr_video_p1_s2">启用“HDR 视频回放 ”（在 HDR 显示上显示）</string>
     <string name="help_tip_view_hdr_video_p1_s3">播放 HDR10、HLG 或 Dolby Vision 剪辑</string>
     <string name="help_tip_view_hdr_video_p1_s4">检查详细面板中的“视频格式 ”</string>

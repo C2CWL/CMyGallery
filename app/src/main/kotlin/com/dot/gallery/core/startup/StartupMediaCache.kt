@@ -45,7 +45,8 @@ import javax.inject.Inject
 import javax.inject.Singleton
 
 internal const val MAX_CACHED_MEDIA = 250
-internal const val MAX_CACHED_ALBUMS = 512
+internal const val MAX_CACHED_ALBUMS = 8_192
+internal const val MAX_ALBUMS_PAYLOAD_CHARS = 4 * 1_048_576
 internal const val MAX_PAYLOAD_CHARS = 1_048_576
 
 internal const val PERMISSION_MASK_LEGACY_STORAGE = 1
@@ -220,7 +221,8 @@ class StartupMediaCache internal constructor(
             decode = {
                 json.decodeFromString(ListSerializer(CachedStartupAlbum.serializer()), it)
             },
-            validate = { dtos -> validateCachedAlbums(dtos) }
+            validate = { dtos -> validateCachedAlbums(dtos) },
+            maxPayloadChars = MAX_ALBUMS_PAYLOAD_CHARS,
         )?.map { it.toAlbum() }
     }
 
@@ -247,14 +249,18 @@ class StartupMediaCache internal constructor(
         }
         val dtos = albums.map { it.toCachedStartupAlbum() }
         if (!validateCachedAlbums(dtos)) return
+        val encoded = json.encodeToString(ListSerializer(CachedStartupAlbum.serializer()), dtos)
+        if (encoded.length > MAX_ALBUMS_PAYLOAD_CHARS) {
+            removeEntry(ALBUMS_PAYLOAD_KEY, ALBUMS_STAMP_KEY, "albums")
+            return
+        }
         writeEntry(
             stamp = stamp,
             payloadKey = ALBUMS_PAYLOAD_KEY,
             stampKey = ALBUMS_STAMP_KEY,
-            encodedPayload = json.encodeToString(
-                ListSerializer(CachedStartupAlbum.serializer()), dtos
-            ),
-            label = "albums"
+            encodedPayload = encoded,
+            label = "albums",
+            maxPayloadChars = MAX_ALBUMS_PAYLOAD_CHARS,
         )
     }
 
@@ -327,7 +333,8 @@ class StartupMediaCache internal constructor(
         stampKey: Preferences.Key<String>,
         label: String,
         decode: (String) -> T,
-        validate: (T) -> Boolean
+        validate: (T) -> Boolean,
+        maxPayloadChars: Int = MAX_PAYLOAD_CHARS,
     ): T? {
         val stampBefore = currentStamp() ?: return null
         val prefs = try {
@@ -347,7 +354,7 @@ class StartupMediaCache internal constructor(
         } ?: return null
         if (!isStampUsable(storedStamp, stampBefore)) return null
         val payload = prefs[payloadKey] ?: return null
-        if (payload.length > MAX_PAYLOAD_CHARS) {
+        if (payload.length > maxPayloadChars) {
             printWarning("StartupMediaCache: $label payload oversized")
             return null
         }
@@ -370,9 +377,10 @@ class StartupMediaCache internal constructor(
         payloadKey: Preferences.Key<String>,
         stampKey: Preferences.Key<String>,
         encodedPayload: String,
-        label: String
+        label: String,
+        maxPayloadChars: Int = MAX_PAYLOAD_CHARS,
     ) {
-        if (encodedPayload.length > MAX_PAYLOAD_CHARS) {
+        if (encodedPayload.length > maxPayloadChars) {
             printWarning("StartupMediaCache: $label payload oversized, skipping write")
             return
         }
