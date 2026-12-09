@@ -81,7 +81,8 @@ native_prepare_source LIBRAW_SOURCE_DIR LibRaw "$RAW_SRC" \
     "dba34b7fc1143503942fa32ad9db43e94f714e62a4a856e91617f8f3e1e0aa5c" Makefile.dist
 native_prepare_source LIBTIFF_SOURCE_DIR libtiff "$TIFF_SRC" \
     "https://download.osgeo.org/libtiff/tiff-$LIBTIFF_VERSION.tar.gz" \
-    "88b3979e6d5c7e32b50d7ec72fb15af724f6ab2cbf7e10880c360a77e4b5d99a" CMakeLists.txt
+    "88b3979e6d5c7e32b50d7ec72fb15af724f6ab2cbf7e10880c360a77e4b5d99a" CMakeLists.txt \
+    "https://sources.buildroot.net/tiff/tiff-$LIBTIFF_VERSION.tar.gz"
 
 build_abi() {
     local ABI="$1"

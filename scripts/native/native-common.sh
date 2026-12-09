@@ -25,6 +25,7 @@ native_prepare_source() {
     local url="$4"
     local expected_sha="$5"
     local sentinel="$6"
+    local fallback_url="${7:-}"
     local source_dir
     source_dir="$(printenv "$env_name" 2>/dev/null || true)"
     if [ -z "$source_dir" ] && [ -n "${NATIVE_SOURCES_DIR:-}" ] && [ -d "$NATIVE_SOURCES_DIR/$key" ]; then
@@ -61,10 +62,16 @@ native_prepare_source() {
                 exit 1
             fi
             download="$(mktemp "$download_dir/.$key-$expected_sha.XXXXXX")"
-            echo "==> Downloading $key"
-            if ! curl -fsSL "$url" -o "$download"; then
-                rm -f "$download"
-                exit 1
+            echo "==> Downloading $key from $url"
+            if ! curl -fsSL --retry 2 --retry-max-time 60 --connect-timeout 15 --max-time 60 "$url" -o "$download"; then
+                if [ -n "$fallback_url" ]; then
+                    echo "==> Downloading $key from $fallback_url"
+                fi
+                if [ -z "$fallback_url" ] || ! curl -fsSL --retry 2 --retry-max-time 60 --connect-timeout 15 --max-time 60 "$fallback_url" -o "$download"; then
+                    rm -f "$download"
+                    echo "ERROR: Failed to download $key" >&2
+                    exit 1
+                fi
             fi
             actual_sha="$(native_sha256 "$download")"
             if [ "$actual_sha" != "$expected_sha" ]; then
