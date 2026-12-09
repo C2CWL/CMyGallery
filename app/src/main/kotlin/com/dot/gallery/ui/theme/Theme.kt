@@ -115,10 +115,8 @@ fun isDarkTheme(): Boolean {
 @Composable
 fun GalleryTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
-    // Dynamic color is available on Android 12+
-    dynamicColor: Boolean = remember {
-        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-    },
+    // The gallery uses its built-in theme until a seed is explicitly chosen.
+    dynamicColor: Boolean = false,
     ignoreUserPreference: Boolean = false,
     content: @Composable () -> Unit
 ) {

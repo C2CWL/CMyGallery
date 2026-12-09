@@ -72,6 +72,7 @@ internal fun buildDashboardSettingsSearchIndex(
     // Use actual visible labels; put the synonym on the individual control rather than every item
     // on a page. This keeps searches such as "OLED" or "WebDAV" selective.
     add(appearance, R.string.settings_appearance, "主题 配色 调色板 浅色 theme appearance color palette")
+    add(appearance, R.string.settings_random_theme_color, "随机颜色 随机配色 换色 random theme color")
     add(appearance, R.string.settings_dark_mode_title, "暗色 夜间 夜间模式 黑暗 dark mode")
     add(appearance, R.string.amoled_mode_title, "OLED AMOLED 纯黑 黑色背景")
     add(appearance, R.string.fancy_blur, "磨砂 模糊 玻璃 毛玻璃 blur")
