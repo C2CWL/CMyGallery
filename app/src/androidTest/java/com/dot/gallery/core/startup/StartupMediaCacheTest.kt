@@ -149,6 +149,17 @@ class StartupMediaCacheTest {
     }
 
     @Test
+    fun largeAlbumSnapshotRoundtripsOnlyWhileStampMatches() = runTest {
+        val albums = (1L..MAX_CACHED_ALBUMS.toLong()).map(::album)
+        cache.writeAlbums(stamp, albums)
+        recycle()
+        assertEquals(albums.map { it.id }, cache.readAlbums()?.map { it.id })
+
+        stamp = StartupCacheStamp("v2", PERMISSION_MASK_FULL_MEDIA)
+        assertNull(cache.readAlbums())
+    }
+
+    @Test
     fun negativeLocalAlbumIdRoundtrips() = runTest {
         val albums = listOf(album(1L).copy(id = -418_273_917L), album(2L))
         cache.writeAlbums(stamp, albums)
@@ -252,7 +263,7 @@ class StartupMediaCacheTest {
         recycle()
         assertNotNull(cache.readAlbums())
 
-        cache.writeAlbums(stamp, (1L..513L).map(::album))
+        cache.writeAlbums(stamp, (1L..(MAX_CACHED_ALBUMS + 1).toLong()).map(::album))
         recycle()
         assertNull(cache.readAlbums())
     }

@@ -985,6 +985,8 @@
     <string name="smart_scan_full_refresh_summary">即使当前智能功能数据已完整，也重新处理每个项目</string>
 
     <string name="video_playback">视频播放</string>
+    <string name="video_playback_options_title">视频播放选项</string>
+    <string name="video_playback_options_summary">自动播放、HDR 与黑屏修复</string>
     <string name="interface_settings">界面</string>
     <string name="show_date_header">显示媒体日期标题</string>
     <string name="show_date_header_summary">在媒体视图顶部栏标题中显示媒体日期。</string>

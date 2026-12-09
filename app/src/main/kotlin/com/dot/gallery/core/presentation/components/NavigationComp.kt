@@ -124,6 +124,7 @@ import com.dot.gallery.feature_node.presentation.settings.subsettings.ColorPalet
 
 import com.dot.gallery.feature_node.presentation.settings.subsettings.SettingsGeneralScreen
 import com.dot.gallery.feature_node.presentation.settings.subsettings.SettingsMediaViewerScreen
+import com.dot.gallery.feature_node.presentation.settings.subsettings.VideoPlaybackSettingsScreen
 import com.dot.gallery.feature_node.presentation.settings.subsettings.SettingsNavigationScreen
 import com.dot.gallery.feature_node.presentation.settings.subsettings.SettingsSelectionActionsScreen
 import com.dot.gallery.feature_node.presentation.settings.subsettings.SlideshowSettingsScreen
@@ -1333,6 +1334,9 @@ fun NavigationComp(
             }
             composable(Screen.SettingsMediaViewerScreen()) {
                 SettingsMediaViewerScreen()
+            }
+            composable(Screen.VideoPlaybackSettingsScreen()) {
+                VideoPlaybackSettingsScreen()
             }
             composable(Screen.SettingsNavigationScreen()) {
                 SettingsNavigationScreen()

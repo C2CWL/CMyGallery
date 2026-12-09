@@ -95,7 +95,6 @@ import com.dot.gallery.core.Position
 import com.dot.gallery.core.Settings
 import com.dot.gallery.core.Settings.Misc.rememberAllowBlur
 import com.dot.gallery.core.Settings.Misc.rememberDateHeaderFormat
-import com.dot.gallery.core.Settings.Misc.rememberAutoHideOnVideoPlay
 import com.dot.gallery.core.Settings.Misc.rememberDefaultImageEditor
 import com.dot.gallery.core.Settings.Misc.rememberDarkMediaViewer
 import com.dot.gallery.core.Settings.Misc.rememberDisableSmoothing
@@ -107,10 +106,6 @@ import com.dot.gallery.core.Settings.Misc.rememberFullBrightnessView
 import com.dot.gallery.core.Settings.Misc.rememberShowFavoriteButton
 import com.dot.gallery.core.Settings.Misc.rememberShowMediaViewDateHeader
 import com.dot.gallery.core.Settings.Misc.rememberTapSidesToNavigate
-import com.dot.gallery.core.Settings.Misc.rememberVideoAutoplay
-import com.dot.gallery.core.Settings.Misc.rememberVideoHdrPlayback
-import com.dot.gallery.core.Settings.Misc.rememberVideoSurfaceRebind
-import com.dot.gallery.core.util.HdrCapabilities
 import com.dot.gallery.core.Settings.Misc.rememberVisualSearchAllowVault
 import com.dot.gallery.core.Settings.Misc.rememberVisualSearchConvertFormat
 import com.dot.gallery.core.Settings.Misc.rememberVisualSearchConvertMode
@@ -151,10 +146,6 @@ private const val DETAIL_DATE_HEADER = "date_header"
 private const val DETAIL_TAP_NAVIGATION = "tap_navigation"
 private const val DETAIL_FAV_BUTTON = "fav_button"
 private const val DETAIL_EDITOR = "editor"
-private const val DETAIL_AUTO_HIDE_VIDEO = "auto_hide_video"
-private const val DETAIL_AUTO_PLAY = "auto_play"
-private const val DETAIL_SURFACE_REBIND = "surface_rebind"
-private const val DETAIL_HDR_VIDEO = "hdr_video"
 private const val DETAIL_DISABLE_SMOOTHING = "disable_smoothing"
 private const val DETAIL_DARK_BACKGROUND = "dark_background"
 private const val DETAIL_LONG_PRESS_CUTOUT = "long_press_cutout"
@@ -172,13 +163,6 @@ fun SettingsMediaViewerScreen() {
     var tapSidesToNavigate by rememberTapSidesToNavigate()
     var showFavoriteButton by rememberShowFavoriteButton()
     var defaultEditor by rememberDefaultImageEditor()
-    var autoHideOnVideoPlay by rememberAutoHideOnVideoPlay()
-    var autoPlayVideo by rememberVideoAutoplay()
-    var videoSurfaceRebind by rememberVideoSurfaceRebind()
-    var hdrVideoPlayback by rememberVideoHdrPlayback()
-    // HDR output needs an HDR display; on SDR-only hardware the toggle is shown
-    // disabled so the setting stays discoverable without pretending to work.
-    val hdrDisplayCapable = remember { HdrCapabilities.isHdrDisplay(context) }
     var disableSmoothing by rememberDisableSmoothing()
     var darkMediaViewer by rememberDarkMediaViewer()
     var longPressCutout by rememberLongPressCutout()
@@ -294,43 +278,6 @@ fun SettingsMediaViewerScreen() {
                 description = stringResource(R.string.long_press_cutout_description),
             )
         }
-        DETAIL_AUTO_HIDE_VIDEO -> {
-            BackHandler { detailKey = null }
-            SwitchPreferenceDetailScreen(
-                title = stringResource(R.string.auto_hide_on_video_play),
-                isChecked = autoHideOnVideoPlay,
-                onCheckedChange = { autoHideOnVideoPlay = it },
-                description = stringResource(R.string.auto_hide_on_video_play_description),
-            )
-        }
-        DETAIL_AUTO_PLAY -> {
-            BackHandler { detailKey = null }
-            SwitchPreferenceDetailScreen(
-                title = stringResource(R.string.auto_play_video),
-                isChecked = autoPlayVideo,
-                onCheckedChange = { autoPlayVideo = it },
-                description = stringResource(R.string.auto_play_video_description),
-            )
-        }
-        DETAIL_SURFACE_REBIND -> {
-            BackHandler { detailKey = null }
-            SwitchPreferenceDetailScreen(
-                title = stringResource(R.string.video_surface_rebind),
-                isChecked = videoSurfaceRebind,
-                onCheckedChange = { videoSurfaceRebind = it },
-                description = stringResource(R.string.video_surface_rebind_description),
-            )
-        }
-        DETAIL_HDR_VIDEO -> {
-            BackHandler { detailKey = null }
-            SwitchPreferenceDetailScreen(
-                title = stringResource(R.string.hdr_video_playback),
-                isChecked = hdrVideoPlayback,
-                onCheckedChange = { hdrVideoPlayback = it },
-                description = stringResource(R.string.hdr_video_playback_description),
-                enabled = hdrDisplayCapable,
-            )
-        }
         DETAIL_VISUAL_SEARCH -> {
             BackHandler { detailKey = null }
             SwitchPreferenceDetailScreen(
@@ -383,15 +330,6 @@ fun SettingsMediaViewerScreen() {
                 onDarkMediaViewerChange = { darkMediaViewer = it },
                 longPressCutout = longPressCutout,
                 onLongPressCutoutChange = { longPressCutout = it },
-                autoHideOnVideoPlay = autoHideOnVideoPlay,
-                onAutoHideChange = { autoHideOnVideoPlay = it },
-                autoPlayVideo = autoPlayVideo,
-                onAutoPlayChange = { autoPlayVideo = it },
-                videoSurfaceRebind = videoSurfaceRebind,
-                onSurfaceRebindChange = { videoSurfaceRebind = it },
-                hdrVideoPlayback = hdrVideoPlayback,
-                onHdrVideoPlaybackChange = { hdrVideoPlayback = it },
-                hdrDisplayCapable = hdrDisplayCapable,
                 reencodeMode = reencodeMode,
                 onReencodeModeChange = { reencodeMode = it },
                 reencodeLossyQuality = reencodeLossyQuality,
@@ -433,15 +371,6 @@ private fun MediaViewerListScreen(
     onDarkMediaViewerChange: (Boolean) -> Unit,
     longPressCutout: Boolean,
     onLongPressCutoutChange: (Boolean) -> Unit,
-    autoHideOnVideoPlay: Boolean,
-    onAutoHideChange: (Boolean) -> Unit,
-    autoPlayVideo: Boolean,
-    onAutoPlayChange: (Boolean) -> Unit,
-    videoSurfaceRebind: Boolean,
-    onSurfaceRebindChange: (Boolean) -> Unit,
-    hdrVideoPlayback: Boolean,
-    onHdrVideoPlaybackChange: (Boolean) -> Unit,
-    hdrDisplayCapable: Boolean,
     reencodeMode: String,
     onReencodeModeChange: (String) -> Unit,
     reencodeLossyQuality: Int,
@@ -621,45 +550,11 @@ private fun MediaViewerListScreen(
             SettingsEntity.Header(title = videoPlaybackHeaderTitle)
         }
 
-        val autoHideOnVideoPlayPref = rememberSwitchPreference(
-            autoHideOnVideoPlay,
-            title = stringResource(R.string.auto_hide_on_video_play),
-            summary = stringResource(R.string.auto_hide_on_video_play_summary),
-            isChecked = autoHideOnVideoPlay,
-            onCheck = onAutoHideChange,
-            onClick = { onDetailClick(DETAIL_AUTO_HIDE_VIDEO) },
-            screenPosition = Position.Top
-        )
-
-        val autoPlayVideoPref = rememberSwitchPreference(
-            autoPlayVideo,
-            title = stringResource(R.string.auto_play_video),
-            summary = stringResource(R.string.auto_play_video_summary),
-            isChecked = autoPlayVideo,
-            onCheck = onAutoPlayChange,
-            onClick = { onDetailClick(DETAIL_AUTO_PLAY) },
-            screenPosition = Position.Middle
-        )
-
-        val videoSurfaceRebindPref = rememberSwitchPreference(
-            videoSurfaceRebind,
-            title = stringResource(R.string.video_surface_rebind),
-            summary = stringResource(R.string.video_surface_rebind_summary),
-            isChecked = videoSurfaceRebind,
-            onCheck = onSurfaceRebindChange,
-            onClick = { onDetailClick(DETAIL_SURFACE_REBIND) },
-            screenPosition = Position.Bottom
-        )
-
-        val hdrVideoPlaybackPref = rememberSwitchPreference(
-            hdrVideoPlayback, hdrDisplayCapable,
-            title = stringResource(R.string.hdr_video_playback),
-            summary = stringResource(R.string.hdr_video_playback_summary),
-            isChecked = hdrVideoPlayback,
-            onCheck = onHdrVideoPlaybackChange,
-            onClick = { onDetailClick(DETAIL_HDR_VIDEO) },
-            enabled = hdrDisplayCapable,
-            screenPosition = Position.Middle
+        val videoPlaybackPref = rememberPreference(
+            title = stringResource(R.string.video_playback_options_title),
+            summary = stringResource(R.string.video_playback_options_summary),
+            onClick = { eventHandler.navigate(Screen.VideoPlaybackSettingsScreen()) },
+            screenPosition = Position.Alone,
         )
 
         return remember(
@@ -668,8 +563,7 @@ private fun MediaViewerListScreen(
             longPressCutoutPref,
             visualSearchPref, slideshowPref,
             saveQualityHeader, manualQualityPref, lossyQualityPref, jxlEffortPref, isManualQuality,
-            videoPlaybackHeader, autoHideOnVideoPlayPref, autoPlayVideoPref, videoSurfaceRebindPref,
-            hdrVideoPlaybackPref
+            videoPlaybackHeader, videoPlaybackPref
         ) {
             mutableStateListOf<SettingsEntity>().apply {
                 add(viewingHeader)
@@ -694,10 +588,7 @@ private fun MediaViewerListScreen(
                 }
 
                 add(videoPlaybackHeader)
-                add(autoHideOnVideoPlayPref)
-                add(autoPlayVideoPref)
-                add(hdrVideoPlaybackPref)
-                add(videoSurfaceRebindPref)
+                add(videoPlaybackPref)
             }
         }
     }

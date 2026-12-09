@@ -49,4 +49,22 @@ class SettingsSearchUiTest {
         val event = runBlocking { withTimeout(2_000) { events.updaterFlow.first() } }
         assertEquals(UIEvent.NavigationRouteEvent(Screen.IgnoredScreen()), event)
     }
+
+    @Test
+    fun dashboardVideoAutoplaySearchOpensPlaybackOptions() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val events = DefaultEventHandler()
+        composeRule.setContent {
+            GalleryTheme {
+                CompositionLocalProvider(LocalEventHandler provides events) {
+                    SettingsScreen()
+                }
+            }
+        }
+
+        composeRule.onNodeWithTag("settings_search_field").performTextInput("autoplay")
+        composeRule.onNodeWithText(context.getString(R.string.auto_play_video)).performClick()
+        val event = runBlocking { withTimeout(2_000) { events.updaterFlow.first() } }
+        assertEquals(UIEvent.NavigationRouteEvent(Screen.VideoPlaybackSettingsScreen()), event)
+    }
 }

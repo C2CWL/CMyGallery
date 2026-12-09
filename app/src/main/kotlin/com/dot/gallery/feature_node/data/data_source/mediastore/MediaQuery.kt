@@ -10,6 +10,7 @@ import com.dot.gallery.core.util.and
 import com.dot.gallery.core.util.eq
 import com.dot.gallery.core.util.like
 import com.dot.gallery.core.util.or
+import java.util.concurrent.ConcurrentHashMap
 
 object MediaQuery {
     val MediaStoreFileUri: Uri = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL)
@@ -157,14 +158,24 @@ object MediaQuery {
         volumeName: String = MediaStore.VOLUME_EXTERNAL
     ): Uri {
         val ext = pathOrDisplayName.substringAfterLast('.', "").lowercase()
-        val base = when {
-            ext in ExtraImageExtensions -> MediaStore.Files.getContentUri(volumeName)
-            mimeType.contains("image") -> MediaStore.Images.Media.getContentUri(volumeName)
-            mimeType.contains("video") -> MediaStore.Video.Media.getContentUri(volumeName)
-            else -> MediaStore.Files.getContentUri(volumeName)
+        val collection = when {
+            ext in ExtraImageExtensions -> fileCollections
+            mimeType.contains("image") -> imageCollections
+            mimeType.contains("video") -> videoCollections
+            else -> fileCollections
         }
-        return ContentUris.withAppendedId(base, id)
+        return ContentUris.withAppendedId(collection.get(volumeName), id)
     }
+
+    private class CollectionUris(private val makeUri: (String) -> Uri) {
+        private val byVolume = ConcurrentHashMap<String, Uri>()
+
+        fun get(volume: String): Uri = byVolume.getOrPut(volume) { makeUri(volume) }
+    }
+
+    private val fileCollections = CollectionUris { MediaStore.Files.getContentUri(it) }
+    private val imageCollections = CollectionUris { MediaStore.Images.Media.getContentUri(it) }
+    private val videoCollections = CollectionUris { MediaStore.Video.Media.getContentUri(it) }
 
     fun isFilesCollectionUri(uri: Uri): Boolean =
         uri.authority == MediaStore.AUTHORITY && uri.pathSegments.getOrNull(1) == "file"
