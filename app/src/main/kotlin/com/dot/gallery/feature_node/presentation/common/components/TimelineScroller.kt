@@ -34,6 +34,7 @@ import com.dot.gallery.feature_node.domain.model.MosaicDisplayItem
 import com.dot.gallery.feature_node.domain.model.TimelineDateSource
 import com.dot.gallery.feature_node.domain.model.timestampFor
 import com.dot.gallery.feature_node.presentation.util.getCurrentAndroid
+import com.dot.gallery.feature_node.presentation.util.timelineMonthLabel
 import com.dot.gallery.feature_node.presentation.util.rememberFeedbackManager
 import com.dot.gallery.scrollbar.InternalLazyVerticalGridScrollbar
 import com.dot.gallery.scrollbar.ScrollbarLayoutSide
@@ -116,10 +117,7 @@ private inline fun buildMonthSegments(
         val key = year * 100 + month
         if (key != lastMonthKey) {
             lastMonthKey = key
-            val monthName = cal.getDisplayName(
-                Calendar.MONTH, Calendar.LONG_FORMAT, locale
-            ).orEmpty()
-            val label = if (year != currentYear) "$monthName $year" else monthName
+            val label = timelineMonthLabel(cal, includeYear = year != currentYear, locale = locale)
             // Anchor the segment to the header introducing the month when present,
             // so the label flips exactly as the month divider scrolls into view.
             val startLocal = if (lastHeaderIndex > lastStartLocal) lastHeaderIndex else i
