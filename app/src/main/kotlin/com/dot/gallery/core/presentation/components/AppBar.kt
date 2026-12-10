@@ -275,6 +275,8 @@ fun AppBarContainer(
                     modifier = Modifier.fillMaxWidth(),
                     backStackEntry = backStackEntry,
                     navigationItems = bottomNavItems,
+                    allowLiveBackdrop = !isScrolling ||
+                        backStackEntry?.destination?.route != Screen.TimelineScreen.route,
                     onClick = { onNavItemClick(navController, it, scrollToTop) }
                 )
             }
@@ -344,20 +346,19 @@ fun GalleryNavBar(
     modifier: Modifier,
     backStackEntry: NavBackStackEntry?,
     navigationItems: List<NavigationItem>,
+    allowLiveBackdrop: Boolean = true,
     onClick: (route: String) -> Unit,
 ) {
     val allowBlur by rememberAllowBlur()
     val surfaceColor = MaterialTheme.colorScheme.surfaceColorAtElevation(2.dp)
     val navigationShape = MaterialTheme.shapes.extraLarge
-    val backgroundModifier = remember(allowBlur, surfaceColor, navigationShape) {
-        if (!allowBlur) {
-            Modifier.background(
-                color = surfaceColor,
-                shape = navigationShape,
-            )
-        } else {
-            Modifier
-        }
+    val backgroundModifier = if (allowBlur && allowLiveBackdrop) {
+        Modifier.hazeEffectScaled(
+            state = LocalHazeState.current,
+            style = LocalHazeBlurStyle.current,
+        )
+    } else {
+        Modifier.background(surfaceColor)
     }
     Row(
         modifier = Modifier
@@ -365,11 +366,7 @@ fun GalleryNavBar(
             .then(modifier)
             .height(ComponentSize.NavigationBarHeight)
             .clip(navigationShape)
-            .then(backgroundModifier)
-            .hazeEffectScaled(
-                state = LocalHazeState.current,
-                style = LocalHazeBlurStyle.current
-            ),
+            .then(backgroundModifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
         navigationItems.forEach { item ->
