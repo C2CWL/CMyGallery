@@ -31,13 +31,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.currentWindowAdaptiveInfo
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -58,8 +54,6 @@ import com.dot.gallery.feature_node.presentation.util.LocalHazeState
 import com.dot.gallery.feature_node.presentation.util.Screen
 import com.dot.gallery.feature_node.presentation.util.hazeEffectScaled
 import dev.chrisbanes.haze.blur.LocalHazeBlurStyle
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.distinctUntilChanged
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
@@ -70,35 +64,24 @@ fun MainSearchBar(
     menuItems: @Composable (RowScope.() -> Unit)? = null,
     searchBarTrailingIcon: @Composable (() -> Unit)? = null,
     statusBarInsets: WindowInsets = WindowInsets.statusBars,
+    allowLiveBackdrop: Boolean = true,
 ) = with(sharedTransitionScope) {
     val isSelectionActive by LocalMediaSelector.current.isSelectionActive.collectAsStateWithLifecycle()
     val hideSearchBarSetting by rememberAutoHideSearchBar()
-    var shouldHide by remember { mutableStateOf(if (hideSearchBarSetting) isScrolling.value else false) }
+    val shouldHide = hideSearchBarSetting && isScrolling.value
     val alpha by animateFloatAsState(
         targetValue = if (shouldHide) 0f else if (isSelectionActive) 0.6f else 1f,
         label = "alpha"
     )
 
-    LaunchedEffect(isScrolling.value) {
-        snapshotFlow { isScrolling.value }
-            .distinctUntilChanged()
-            .collectLatest {
-                shouldHide = if (hideSearchBarSetting) it else false
-            }
-    }
-
     val allowBlur by rememberAllowBlur()
-    val surfaceContainer =
-        MaterialTheme.colorScheme.surfaceContainer
-    val backgroundModifier = remember(allowBlur) {
-        if (!allowBlur) {
-            Modifier.background(
-                color = surfaceContainer,
-                shape = RoundedCornerShape(100)
-            )
-        } else {
-            Modifier
-        }
+    val backgroundModifier = if (allowBlur && allowLiveBackdrop) {
+        Modifier.hazeEffectScaled(
+            state = LocalHazeState.current,
+            style = LocalHazeBlurStyle.current,
+        )
+    } else {
+        Modifier.background(MaterialTheme.colorScheme.surfaceContainer)
     }
 
     Box(
@@ -153,10 +136,6 @@ fun MainSearchBar(
                     .then(weightModifier)
                     .clip(RoundedCornerShape(100))
                     .then(backgroundModifier)
-                    .hazeEffectScaled(
-                        state = LocalHazeState.current,
-                        style = LocalHazeBlurStyle.current
-                    )
                     .clickable {
                         eventHandler.navigate(Screen.SearchScreen())
                     }

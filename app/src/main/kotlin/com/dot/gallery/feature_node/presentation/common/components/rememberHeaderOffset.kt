@@ -14,6 +14,7 @@ import androidx.compose.runtime.DisallowComposableCalls
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
@@ -105,8 +106,12 @@ inline fun <LazyState : ScrollableState, LazyItem> StickyHeaderLayout(
         derivedStateOf { headerOffset + toolbarOffsetValue }
     }
 
+    // Offset is read by the layout modifier; composition only needs the threshold crossing.
+    val hideHeader by remember {
+        derivedStateOf(structuralEqualityPolicy()) { totalOffsetY < -100 }
+    }
     val alphaAnimation by animateFloatAsState(
-        targetValue = if (totalOffsetY < -100) 0f else 1f,
+        targetValue = if (hideHeader) 0f else 1f,
         label = "alphaAnimation",
         animationSpec = tween(100, 10),
     )
