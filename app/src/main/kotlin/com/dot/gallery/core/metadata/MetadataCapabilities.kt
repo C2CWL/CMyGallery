@@ -5,11 +5,14 @@ object MetadataCapabilities {
 
     fun forFormat(format: MediaContainerFormat): SanitizationCapability = when (format) {
         MediaContainerFormat.JPEG,
-        MediaContainerFormat.PNG,
+        MediaContainerFormat.PNG -> SanitizationCapability(
+            format,
+            locationOnly + MetadataRemovalMode.EVERYTHING
+        )
         MediaContainerFormat.WEBP -> SanitizationCapability(
             format,
             locationOnly,
-            limitation = "Only location metadata can currently be removed with complete verification."
+            limitation = "WebP 目前仅支持移除位置信息。"
         )
         MediaContainerFormat.GIF -> SanitizationCapability(
             format,
