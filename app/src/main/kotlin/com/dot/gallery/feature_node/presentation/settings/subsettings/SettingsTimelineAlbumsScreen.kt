@@ -485,7 +485,6 @@ fun SettingsTimelineAlbumsScreen() {
                 onHiddenSectionsChange = { hiddenSections = it },
                 onDetailClick = { detailKey = it },
                 onDateFormatClick = { eventHandler.navigate(Screen.DateFormatScreen()) },
-                onStoryCardsClick = { eventHandler.navigate(Screen.StoryCardsSettingsScreen()) },
                 onRecheckCaptureDates = {
                     WorkManager.getInstance(context).enqueueCaptureTimeIndex(force = true)
                 },
@@ -524,7 +523,6 @@ private fun TimelineAlbumsListScreen(
     onHiddenSectionsChange: (Set<String>) -> Unit = {},
     onDetailClick: (String) -> Unit,
     onDateFormatClick: () -> Unit,
-    onStoryCardsClick: () -> Unit = {},
     onRecheckCaptureDates: () -> Unit = {},
     listState: LazyListState,
 ) {
@@ -610,7 +608,7 @@ private fun TimelineAlbumsListScreen(
             isChecked = showFilterButton,
             onCheck = onShowFilterButtonChange,
             onClick = { onDetailClick(DETAIL_FILTER_BUTTON) },
-            screenPosition = Position.Middle
+            screenPosition = if (SdkCompat.supportsFavorites) Position.Middle else Position.Bottom
         )
 
         val showSearchBarFavButtonPref = rememberSwitchPreference(
@@ -620,13 +618,6 @@ private fun TimelineAlbumsListScreen(
             isChecked = showSearchBarFavButton,
             onCheck = onShowSearchBarFavButtonChange,
             onClick = { onDetailClick(DETAIL_SEARCHBAR_FAV_BUTTON) },
-            screenPosition = Position.Middle
-        )
-
-        val storyCardsPref = rememberPreference(
-            title = stringResource(R.string.story_cards_settings_title),
-            summary = stringResource(R.string.story_cards_settings_summary),
-            onClick = onStoryCardsClick,
             screenPosition = Position.Bottom
         )
 
@@ -777,7 +768,7 @@ private fun TimelineAlbumsListScreen(
         return remember(
             timelineHeader, timelineLayoutPref, timelineOrderPref, groupSimilarMediaPref,
             allowGifAnimationPref, dateHeaderPref, recheckCaptureDatesPref, showFilterButtonPref,
-            showSearchBarFavButtonPref, storyCardsPref,
+            showSearchBarFavButtonPref,
             albumsHeader, mergeAlbumsByNamePref, updateModifiedDatePref, albumSectionsPref,
             pinnedAlbumsAsGridPref, showMediaTypeAlbumsPref, displayHeader, favIconPositionPref,
             dateHeadersPref, groupMethodPref, libraryHeader, locationCategoriesPref,
@@ -795,7 +786,6 @@ private fun TimelineAlbumsListScreen(
                 if (SdkCompat.supportsFavorites) {
                     add(showSearchBarFavButtonPref)
                 }
-                add(storyCardsPref)
 
                 add(albumsHeader)
                 add(mergeAlbumsByNamePref)

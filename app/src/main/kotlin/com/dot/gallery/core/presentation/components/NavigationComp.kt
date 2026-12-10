@@ -165,9 +165,6 @@ import com.dot.gallery.cloud.ui.settings.CloudViewerSettingsScreen
 import com.dot.gallery.cloud.ui.space.FreeUpSpaceScreen
 import com.dot.gallery.feature_node.presentation.setup.SetupScreen
 
-import com.dot.gallery.feature_node.presentation.storycards.StoryCardsSettingsScreen
-import com.dot.gallery.feature_node.presentation.storycards.StoryCardsViewModel
-import com.dot.gallery.feature_node.presentation.storycards.StoryViewerScreen
 import com.dot.gallery.feature_node.presentation.timeline.TimelineScreen
 import com.dot.gallery.feature_node.presentation.trashed.TrashedGridScreen
 import com.dot.gallery.feature_node.presentation.util.Screen
@@ -191,7 +188,6 @@ fun NavigationComp(
     systemBarFollowThemeState: MutableState<Boolean>,
     toggleRotate: () -> Unit,
     isScrolling: MutableState<Boolean>,
-    storyCardsViewModel: StoryCardsViewModel? = null,
     initialStartDestination: String
 ) {
     val navViewModel = hiltViewModel<NavigationViewModel>()
@@ -282,7 +278,7 @@ fun NavigationComp(
         navViewModel.updateGroupByYear(groupTimelineByYear)
     }
 
-    // Media/story viewer destinations skip the nav fade when "Animate media items" is off —
+    // Media viewer destinations skip the nav fade when "Animate media items" is off —
     // the route opens and closes instantly. The delegated read keeps the lambdas live, so the
     // graph doesn't need rebuilding when the preference flips.
     val viewerAnimationsEnabled by rememberSharedElements()
@@ -327,7 +323,6 @@ fun NavigationComp(
                     animatedContentScope = this,
                     mediaState = timelineState(),
                     metadataState = metadataState(),
-                    storyCardsViewModel = storyCardsViewModel,
                 )
             }
             composable(
@@ -1871,51 +1866,6 @@ fun NavigationComp(
                     allowBlur = allowBlur,
                     sharedTransitionScope = sharedTransitionScope,
                     animatedContentScope = this
-                )
-            }
-
-            composable(
-                route = Screen.StoryViewerScreen.cardId(),
-                enterTransition = viewerEnterTransition,
-                exitTransition = viewerExitTransition,
-                popEnterTransition = viewerEnterTransition,
-                popExitTransition = viewerExitTransition,
-                arguments = listOf(
-                    navArgument(name = "cardId") {
-                        type = NavType.LongType
-                        defaultValue = -1L
-                    }
-                )
-            ) { backStackEntry ->
-                val cardId = remember(backStackEntry) {
-                    backStackEntry.arguments?.getLong("cardId") ?: -1L
-                }
-                val routeStoryCardsViewModel = storyCardsViewModel
-                    ?: hiltViewModel(viewModelStoreOwner = rootViewModelStoreOwner)
-                val cards by routeStoryCardsViewModel.allCards.collectAsStateWithLifecycle()
-                val snapshot by routeStoryCardsViewModel.viewerSnapshot.collectAsStateWithLifecycle()
-                val metadata by routeStoryCardsViewModel.metadataFlow.collectAsStateWithLifecycle()
-                val metadataMap = remember(metadata) { metadata.associateBy { it.mediaId } }
-
-                LaunchedEffect(cardId, cards, snapshot) {
-                    if (snapshot == null) routeStoryCardsViewModel.prepareViewer(cardId)
-                }
-
-                StoryViewerScreen(
-                    cards = snapshot?.cards ?: cards,
-                    initialCardId = snapshot?.initialCardId ?: cardId,
-                    metadataMap = metadataMap,
-                    onEnsureMetadata = routeStoryCardsViewModel::ensureMetadataAvailable,
-                    onDismiss = {
-                        routeStoryCardsViewModel.clearViewerSnapshot()
-                        navController.navigateUp()
-                    }
-                )
-            }
-
-            composable(Screen.StoryCardsSettingsScreen()) {
-                StoryCardsSettingsScreen(
-                    onNavigateBack = { navController.navigateUp() }
                 )
             }
 

@@ -34,7 +34,6 @@ sealed interface MediaSharedElementKey {
     data class MediaKey(val id: Long) : MediaSharedElementKey
     data class AlbumKey(val id: Long) : MediaSharedElementKey
     data class CategoryKey(val id: Long) : MediaSharedElementKey
-    data class StoryCardKey(val id: Long) : MediaSharedElementKey
 }
 
 context(namedSharedTransitionScope: SharedTransitionScope)
@@ -69,21 +68,6 @@ fun Modifier.categorySharedElement(
     categoryId: Long,
     animatedVisibilityScope: AnimatedVisibilityScope
 ): Modifier = mediaSharedElement(allowAnimation = allowAnimation, key = MediaSharedElementKey.CategoryKey(categoryId), animatedVisibilityScope = animatedVisibilityScope)
-
-context(namedSharedTransitionScope: SharedTransitionScope)
-@Composable
-@OptIn(ExperimentalSharedTransitionApi::class)
-fun Modifier.storyCardSharedElement(
-    allowAnimation: Boolean = true,
-    cardId: Long,
-    animatedVisibilityScope: AnimatedVisibilityScope,
-    permitTransformDuringDeferredTransition: Boolean = false,
-): Modifier = mediaSharedElement(
-    allowAnimation = allowAnimation,
-    key = MediaSharedElementKey.StoryCardKey(cardId),
-    animatedVisibilityScope = animatedVisibilityScope,
-    permitTransformDuringDeferredTransition = permitTransformDuringDeferredTransition,
-)
 
 /**
  * Config that lets an overlay viewer's armed swipe-dismiss suppress the matching entries.
@@ -123,7 +107,7 @@ private fun Modifier.mediaSharedElement(
     permitTransformDuringDeferredTransition: Boolean = false,
 ): Modifier = with(namedSharedTransitionScope) {
     val shouldAnimate by Settings.Misc.rememberSharedElements()
-    // Source elements (grid cells, story cards) keep the flag false so they stay pinned during
+    // Source elements (grid cells) keep the flag false so they stay pinned during
     // the viewer's deferred swipe-dismiss instead of sliding with the mutating container. The
     // viewer element inside the overlay opts in so a system predictive-back transform still
     // applies to it.

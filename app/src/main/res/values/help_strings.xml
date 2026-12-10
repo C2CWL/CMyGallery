@@ -1003,17 +1003,6 @@
     <string name="help_tip_trash_fav_redesign_p1_title">新的外观</string>
     <string name="help_tip_trash_fav_redesign_p1_desc">回收站和收藏的屏幕已完全重新设计，采用了新的布局，改进了视觉结构，并且更平滑的动画，新的设计使其与其余应用的现代外观一致。</string>
 
-    <!-- Story Cards (4.3.0) -->
-    <string name="help_tip_story_cards_title">童话卡</string>
-    <string name="help_tip_story_cards_subtitle">超过时间线的可刷照片故事</string>
-    <string name="help_tip_story_cards_p1_title">重现你的记忆</string>
-    <string name="help_tip_story_cards_p1_desc">故事卡作为水平旋转木马出现在你的时间线上，从你最近的照片、相册、分类、位置和收藏的作品中浏览亮点。任何卡片都可以打开一个浸透式全屏幕故事浏览器，并带有自动推进的幻灯片和进度指标——就像社交媒体应用中的故事一样。</string>
-    <string name="help_tip_story_cards_p2_title">自定义您的牌</string>
-    <string name="help_tip_story_cards_p2_desc">控制显示的牌类型及其顺序。您可以切换内存、 相册、 分类、 位置和收藏的牌，通过拖动重新排序，并配置故事查看器行为，包括每张照片的自动预览和持续时间。</string>
-    <string name="help_tip_story_cards_p2_s1">转到设置 → 时间线和相册 → 故事卡</string>
-    <string name="help_tip_story_cards_p2_s2">切换打开或关闭的单个卡片类型</string>
-    <string name="help_tip_story_cards_p2_s3">拖曳到重排卡片类型</string>
-    <string name="help_tip_story_cards_p2_s4">配置自动推进和幻灯片持续时间</string>
 
     <!-- Redesigned Video Controls (4.3.0) -->
     <string name="help_tip_video_options_popup_title">视频选项弹出</string>

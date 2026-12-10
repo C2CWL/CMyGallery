@@ -303,13 +303,6 @@ object HelpRepository {
                 TutorialPage(title = R.string.help_tip_animated_formats_p1_title, description = R.string.help_tip_animated_formats_p1_desc, previewType = PreviewType.MEDIA_VIEWER),
                 TutorialPage(title = R.string.help_tip_animated_formats_p2_title, description = R.string.help_tip_animated_formats_p2_desc)
             ), sinceVersion = "4.2.3"),
-        HelpTip(id = "story_cards", title = R.string.help_tip_story_cards_title, subtitle = R.string.help_tip_story_cards_subtitle,
-            icon = HelpIcon.ofVector(Icons.Outlined.Slideshow), category = HelpCategory.TIMELINE_ALBUMS,
-            deepLink = Screen.StoryCardsSettingsScreen(),
-            pages = listOf(
-                TutorialPage(title = R.string.help_tip_story_cards_p1_title, description = R.string.help_tip_story_cards_p1_desc, previewType = PreviewType.TIMELINE_GRID),
-                TutorialPage(title = R.string.help_tip_story_cards_p2_title, description = R.string.help_tip_story_cards_p2_desc, steps = listOf(R.string.help_tip_story_cards_p2_s1, R.string.help_tip_story_cards_p2_s2, R.string.help_tip_story_cards_p2_s3, R.string.help_tip_story_cards_p2_s4))
-            ), sinceVersion = "4.3.0"),
         HelpTip(id = "timeline_group_period", title = R.string.help_tip_timeline_group_period_title, subtitle = R.string.help_tip_timeline_group_period_subtitle,
             icon = HelpIcon.ofVector(Icons.Outlined.CalendarMonth), category = HelpCategory.TIMELINE_ALBUMS,
             deepLink = Screen.SettingsTimelineAlbumsScreen(),
