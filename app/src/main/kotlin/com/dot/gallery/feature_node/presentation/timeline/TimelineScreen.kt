@@ -124,8 +124,6 @@ import com.dot.gallery.feature_node.presentation.common.components.rememberStick
 import com.dot.gallery.feature_node.presentation.help.components.WhatsNewHeroCard
 import com.dot.gallery.feature_node.presentation.mediaview.rememberedDerivedState
 import com.dot.gallery.feature_node.presentation.search.MainSearchBar
-import com.dot.gallery.feature_node.presentation.storycards.StoryCardsViewModel
-import com.dot.gallery.feature_node.presentation.storycards.components.StoryCardsRow
 import com.dot.gallery.feature_node.presentation.timeline.components.TimelineFilterSheet
 import com.dot.gallery.feature_node.presentation.timeline.components.TimelineNavActions
 import com.dot.gallery.feature_node.presentation.util.LocalHazeState
@@ -188,7 +186,6 @@ fun TimelineScreen(
     isScrolling: MutableState<Boolean>,
     mediaState: State<MediaState<Media.UriMedia>>,
     metadataState: State<MediaMetadataState>,
-    storyCardsViewModel: StoryCardsViewModel? = null,
     sharedTransitionScope: SharedTransitionScope,
     animatedContentScope: AnimatedContentScope,
 ) {
@@ -306,50 +303,24 @@ fun TimelineScreen(
     var lastSeenVersion by rememberLastSeenVersion()
     val showWhatsNew = remember(lastSeenVersion) { lastSeenVersion != BuildConfig.VERSION_NAME }
 
-    // Story Cards
-    val storyCards = if (storyCardsViewModel != null) {
-        storyCardsViewModel.allCards.collectAsStateWithLifecycle().value
-    } else {
-        emptyList()
-    }
-
-    val hasStoryCards = storyCards?.isNotEmpty() == true
-    val aboveGridContent: @Composable (() -> Unit)? = if (showWhatsNew || hasStoryCards) {
+    val aboveGridContent: @Composable (() -> Unit)? = if (showWhatsNew) {
         {
-            Column(
-                modifier = Modifier.fillMaxWidth()
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 32.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
             ) {
-                if (showWhatsNew) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 32.dp, vertical = 8.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        WhatsNewHeroCard(
-                            versionName = BuildConfig.VERSION_NAME,
-                            onClick = {
-                                lastSeenVersion = BuildConfig.VERSION_NAME
-                                eventHandler.navigate(Screen.WhatsNewScreen())
-                            },
-                            onDismiss = {
-                                lastSeenVersion = BuildConfig.VERSION_NAME
-                            }
-                        )
+                WhatsNewHeroCard(
+                    versionName = BuildConfig.VERSION_NAME,
+                    onClick = {
+                        lastSeenVersion = BuildConfig.VERSION_NAME
+                        eventHandler.navigate(Screen.WhatsNewScreen())
+                    },
+                    onDismiss = {
+                        lastSeenVersion = BuildConfig.VERSION_NAME
                     }
-                }
-                if (hasStoryCards) {
-                    StoryCardsRow(
-                        cards = storyCards.orEmpty(),
-                        onCardClick = { card ->
-                            storyCardsViewModel?.prepareViewer(card.id)
-                        },
-                        sharedTransitionScope = sharedTransitionScope,
-                        animatedVisibilityScope = animatedContentScope,
-                        modifier = Modifier.padding(top = 16.dp, bottom = 8.dp),
-                        contentPadding = PaddingValues(horizontal = 32.dp)
-                    )
-                }
+                )
             }
         }
     } else null

@@ -40,7 +40,6 @@ internal fun buildDashboardSettingsSearchIndex(
         put(Screen.HelpScreen(), R.string.help_title)
 
         put(Screen.IgnoredScreen(), R.string.settings_timeline_albums)
-        put(Screen.StoryCardsSettingsScreen(), R.string.settings_timeline_albums)
         put(Screen.DateFormatScreen(), R.string.settings_timeline_albums)
         put(Screen.SlideshowSettingsScreen(), R.string.settings_media_viewer)
         put(Screen.SettingsSelectionActionsScreen(), R.string.settings_navigation)
@@ -95,7 +94,6 @@ internal fun buildDashboardSettingsSearchIndex(
     add(timeline, R.string.library_people_section_title, "人物 人脸")
     add(timeline, R.string.library_categories_section_title, "智能类别")
     add(Screen.IgnoredScreen(), R.string.ignored_albums, "隐藏相册 屏蔽 忽略相册 排除相册 不显示 hide album")
-    add(Screen.StoryCardsSettingsScreen(), R.string.story_cards_settings_title, "故事 回忆 story")
     add(Screen.DateFormatScreen(), R.string.date_format_settings, "日期样式 时间格式 年月日 date format")
     add(viewer, R.string.settings_media_viewer, "看图 大图 播放器 查看器 viewer media")
     add(viewer, R.string.default_image_editor, "默认编辑器 修图 改图 裁剪 编辑照片 editor")

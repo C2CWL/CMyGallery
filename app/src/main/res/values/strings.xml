@@ -1623,49 +1623,6 @@
 
     <string name="customize_date_formats">自定义日期格式</string>
 
-    <!-- Story Cards -->
-    <string name="story_cards_settings_title">故事卡片</string>
-    <string name="story_cards_settings_summary">配置时间轴上方的故事卡片</string>
-    <string name="story_cards_enabled">显示故事卡片</string>
-    <string name="story_cards_enabled_summary">在时间轴上方显示故事卡片</string>
-    <string name="story_cards_order_title">卡片类型 &amp; 顺序</string>
-    <string name="story_viewer_settings_title">故事浏览器</string>
-    <string name="story_viewer_auto_advance">自动切换</string>
-    <string name="story_viewer_auto_advance_summary">自动切换到下一张照片</string>
-    <string name="story_viewer_duration">单张照片展示时间</string>
-    <string name="story_viewer_duration_summary">当前为每张照片展示 %1$s 秒</string>
-    <string name="story_no_media">没有相关图片</string>
-    <string name="story_previous_photo">上一条</string>
-    <string name="story_next_photo">下一项</string>
-    <string name="story_position">第 %1$d 项，共 %2$d 项</string>
-    <string name="story_counter">%1$d / %2$d</string>
-    <string name="story_pause">暂停故事</string>
-    <string name="story_resume">继续阅读</string>
-    <string name="story_this_year">今年，</string>
-    <string name="story_highlight_count">从 %2$d 个项目中选出 %1$d 个精彩瞬间</string>
-    <string name="story_seconds_short">秒</string>
-    <string name="story_move_up">向上移动 %1$s</string>
-    <string name="story_move_down">向下移动 %1$s</string>
-    <string name="story_type_memories">回忆</string>
-    <string name="story_type_albums">相册</string>
-    <string name="story_type_categories">分类</string>
-    <string name="story_type_locations">位置</string>
-    <string name="story_type_favorites">收藏</string>
-    <string name="story_type_cloud_memories">云端记忆</string>
-    <string name="story_type_memories_description">往年这一天的照片</string>
-    <string name="story_type_albums_description">精选和置顶的相册</string>
-    <string name="story_type_categories_description">AI分类的照片类别</string>
-    <string name="story_type_locations_description">按地点整理的照片</string>
-    <string name="story_type_favorites_description">你最喜欢的照片</string>
-    <string name="story_type_cloud_memories_description">来自您的云服务器的“这一天”回忆</string>
-    <plurals name="story_years_ago">
-        <item quantity="one">%1$d 年前</item>
-        <item quantity="other">%1$d 年前</item>
-    </plurals>
-    <plurals name="story_item_count">
-        <item quantity="one">%1$d 个项目</item>
-        <item quantity="other">%1$d 个项目</item>
-    </plurals>
     <string name="navigate_back">返回</string>
 
     <!-- Cloud Accounts Settings -->

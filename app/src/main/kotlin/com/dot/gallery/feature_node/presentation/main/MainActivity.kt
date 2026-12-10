@@ -20,7 +20,6 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,12 +27,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.WindowCompat
-import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.datastore.preferences.core.emptyPreferences
 import com.dot.gallery.core.Constants
@@ -64,9 +61,6 @@ import com.dot.gallery.feature_node.presentation.mediaview.LocalMediaViewerOverl
 import com.dot.gallery.feature_node.presentation.mediaview.MediaViewerOverlayHost
 import com.dot.gallery.feature_node.presentation.mediaview.canPresentMediaViewerOverlay
 import com.dot.gallery.feature_node.presentation.mediaview.rememberMediaViewerOverlayController
-import com.dot.gallery.feature_node.presentation.storycards.StoryCardsViewModel
-import com.dot.gallery.feature_node.presentation.storycards.StoryViewerScreen
-import com.dot.gallery.feature_node.presentation.storycards.StoryViewerSnapshot
 import com.dot.gallery.feature_node.presentation.util.LocalHazeGlassEnabled
 import com.dot.gallery.feature_node.presentation.util.LocalHazeState
 import com.dot.gallery.feature_node.presentation.util.Screen
@@ -179,24 +173,7 @@ class MainActivity : AppCompatActivity() {
                         val hazeState = rememberHazeState()
                         val navController = rememberNavController()
                         val mediaViewerOverlayController = rememberMediaViewerOverlayController()
-                        val storyCardsViewModel = hiltViewModel<StoryCardsViewModel>()
-                        val storyViewerSnapshot by storyCardsViewModel.viewerSnapshot.collectAsStateWithLifecycle()
-                        val retainedStoryViewerSnapshot = remember {
-                            mutableStateOf<StoryViewerSnapshot?>(null)
-                        }
-                        var storyViewerOpenCount by remember { mutableIntStateOf(0) }
-                        LaunchedEffect(storyViewerSnapshot) {
-                            if (storyViewerSnapshot != null) {
-                                retainedStoryViewerSnapshot.value = storyViewerSnapshot
-                                mediaViewerOverlayController.clearRetained()
-                                storyViewerOpenCount++
-                            }
-                        }
-                        val navBackStackEntry by navController.currentBackStackEntryAsState()
-                        val isStoryViewerRoute = navBackStackEntry?.destination?.route
-                            ?.contains(Screen.StoryViewerScreen.route) == true
-                        val storyViewerOverlayVisible = storyViewerSnapshot != null && !isStoryViewerRoute
-                        val appOverlayVisible = storyViewerOverlayVisible || mediaViewerOverlayController.visible
+                        val appOverlayVisible = mediaViewerOverlayController.visible
                         val isScrolling = remember { mutableStateOf(false) }
                         val bottomBarState = rememberSaveable { mutableStateOf(true) }
                         val systemBarFollowThemeState = rememberSaveable { mutableStateOf(true) }
@@ -209,14 +186,11 @@ class MainActivity : AppCompatActivity() {
                         LaunchedEffect(eventHandler, navController, mediaViewerOverlayController) {
                             lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
                                 val navigateAction: (String) -> Unit = { route ->
-                                    if (
-                                        canPresentMediaViewerOverlay(
-                                            route = route,
-                                            originRoute = navController.currentDestination?.route,
-                                        ) && mediaViewerOverlayController.open(route)
-                                    ) {
-                                        retainedStoryViewerSnapshot.value = null
-                                    } else {
+                                    val openedOverlay = canPresentMediaViewerOverlay(
+                                        route = route,
+                                        originRoute = navController.currentDestination?.route,
+                                    ) && mediaViewerOverlayController.open(route)
+                                    if (!openedOverlay) {
                                         navController.navigate(route) {
                                             launchSingleTop = true
                                             restoreState = true
@@ -316,15 +290,10 @@ class MainActivity : AppCompatActivity() {
                                             isScrolling = isScrolling.value,
                                             overlayVisible = appOverlayVisible,
                                             overlayContent = { sharedTransitionScope, animatedVisibilityScope, dismissBridge ->
-                                                // One call site per overlay content type so the
-                                                // composition (and each viewer's ViewerDismissState)
-                                                // survives the active → retained hand-off while the
-                                                // return-to-origin animation and the exit fade run.
+                                                // Keep the retained media route during the exit transition.
                                                 val mediaRoute = mediaViewerOverlayController.route
                                                     ?: mediaViewerOverlayController.retainedRoute
-                                                val snapshot = storyViewerSnapshot
-                                                    ?: retainedStoryViewerSnapshot.value
-                                                if (mediaRoute != null && storyViewerSnapshot == null) {
+                                                if (mediaRoute != null) {
                                                     MediaViewerOverlayHost(
                                                         route = mediaRoute,
                                                         controller = mediaViewerOverlayController,
@@ -334,23 +303,6 @@ class MainActivity : AppCompatActivity() {
                                                         toggleRotate = ::toggleOrientation,
                                                         sharedTransitionScope = sharedTransitionScope,
                                                         animatedVisibilityScope = animatedVisibilityScope,
-                                                        dismissBridge = dismissBridge,
-                                                    )
-                                                } else if (snapshot != null) {
-                                                    val metadata by storyCardsViewModel.metadataFlow
-                                                        .collectAsStateWithLifecycle()
-                                                    val metadataMap = remember(metadata) {
-                                                        metadata.associateBy { it.mediaId }
-                                                    }
-                                                    StoryViewerScreen(
-                                                        cards = snapshot.cards,
-                                                        initialCardId = snapshot.initialCardId,
-                                                        metadataMap = metadataMap,
-                                                        onEnsureMetadata = storyCardsViewModel::ensureMetadataAvailable,
-                                                        onDismiss = storyCardsViewModel::clearViewerSnapshot,
-                                                        sharedTransitionScope = sharedTransitionScope,
-                                                        animatedVisibilityScope = animatedVisibilityScope,
-                                                        sessionKey = storyViewerOpenCount,
                                                         dismissBridge = dismissBridge,
                                                     )
                                                 }
@@ -364,7 +316,6 @@ class MainActivity : AppCompatActivity() {
                                                 systemBarFollowThemeState = systemBarFollowThemeState,
                                                 toggleRotate = ::toggleOrientation,
                                                 isScrolling = isScrolling,
-                                                storyCardsViewModel = storyCardsViewModel,
                                                 initialStartDestination = initialStartDestination
                                             )
                                             CrashReportPrompt()

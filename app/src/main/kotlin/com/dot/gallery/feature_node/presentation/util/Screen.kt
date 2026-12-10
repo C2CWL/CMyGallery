@@ -223,13 +223,6 @@ sealed class Screen(val route: String) {
 
     data object WhatsNewScreen : Screen("whats_new_screen")
 
-    data object StoryViewerScreen : Screen("story_viewer_screen") {
-        fun cardId() = "$route?cardId={cardId}"
-        fun cardId(id: Long) = "$route?cardId=$id"
-    }
-
-    data object StoryCardsSettingsScreen : Screen("story_cards_settings_screen")
-
     data object CloudAccountsScreen : Screen("cloud_accounts_screen")
     data object CloudTimelineScreen : Screen("cloud_timeline_screen")
     data object CloudAddServerScreen : Screen("cloud_add_server_screen") {

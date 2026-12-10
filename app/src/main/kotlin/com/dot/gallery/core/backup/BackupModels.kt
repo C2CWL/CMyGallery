@@ -208,7 +208,6 @@ internal object PortableBackupSettings {
         "cloud_archive_group_by_date",
         "location_group_by_date",
         "allow_gif_animation",
-        "story_viewer_auto_advance",
         "sandboxed_decode",
         "cloud_offline_cache_on_view",
         "cloud_offline_cache_wifi_only"
@@ -249,8 +248,6 @@ internal object PortableBackupSettings {
         "map_appearance",
         "timeline_layout_type",
         "default_image_editor",
-        "story_cards_config",
-        "story_viewer_duration_seconds",
         "metadata_isolation_mode",
         "vault_encrypt_behavior"
     )
