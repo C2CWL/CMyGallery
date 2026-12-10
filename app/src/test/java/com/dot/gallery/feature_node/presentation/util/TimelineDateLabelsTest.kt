@@ -1,10 +1,12 @@
 package com.dot.gallery.feature_node.presentation.util
 
 import java.text.SimpleDateFormat
+import java.time.LocalDate
 import java.util.Calendar
 import java.util.Locale
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimelineDateLabelsTest {
@@ -33,5 +35,30 @@ class TimelineDateLabelsTest {
         assertNull(simplifiedChineseTimelinePattern(Locale.TAIWAN, SystemDateFormatField.DEFAULT))
         assertNull(simplifiedChineseTimelinePattern(zh, SystemDateFormatField.EXIF))
         assertEquals("December 2026", timelineMonthLabel(date, includeYear = true, locale = Locale.US))
+    }
+    @Test
+    fun recentHeadingsKeepTheirLabelAndShowTheFullCalendarDate() {
+        val today = LocalDate.of(2026, 1, 2)
+        val formatter = timelineFullDateFormatter(zh)
+        listOf(
+            Triple(0L, "今天", "2026年1月2日"),
+            Triple(1L, "昨天", "2026年1月1日"),
+            Triple(2L, "周三", "2025年12月31日"),
+        ).forEachIndexed { index, (offset, label, expected) ->
+            val day = today.minusDays(offset)
+            assertEquals(
+                listOf(TimelineDayBucket.TODAY, TimelineDayBucket.YESTERDAY, TimelineDayBucket.WEEKDAY)[index],
+                timelineDayBucket(day, today),
+            )
+            assertEquals(expected, timelineSecondaryDate(label, day.format(formatter)))
+        }
+    }
+
+    @Test
+    fun absoluteHeadingsDoNotRepeatAnExistingFullDate() {
+        assertNull(timelineSecondaryDate("2025年12月3日 · 周三", "2025年12月3日"))
+        assertEquals("2026年12月3日", timelineSecondaryDate("12月3日 · 周四", "2026年12月3日"))
+        val englishDate = LocalDate.of(2026, 12, 3).format(timelineFullDateFormatter(Locale.US))
+        assertTrue(englishDate.contains("2026"))
     }
 }

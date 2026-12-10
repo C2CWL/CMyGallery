@@ -428,7 +428,8 @@ private fun <T : Media> GridPinchZoomScope.MediaGridContentWithHeaders(
                         },
                         showAsBig = remember(it, bigHeaders) { it.key.isBigHeaderKey || bigHeaders },
                         bigHeaderOnly = bigHeaders,
-                        isChecked = isChecked
+                        isChecked = isChecked,
+                        fullDate = it.fullDateText,
                     ) {
                         if (allowSelection) {
                             feedbackManager.vibrate()
