@@ -501,7 +501,8 @@ fun <T : Media> MosaicMediaGrid(
                             },
                             showAsBig = remember(header, bigHeaders) { header.key.isBigHeaderKey || bigHeaders },
                             bigHeaderOnly = bigHeaders,
-                            isChecked = isChecked
+                            isChecked = isChecked,
+                            fullDate = header.fullDateText,
                         ) {
                             if (allowSelection) {
                                 feedbackManager.vibrate()

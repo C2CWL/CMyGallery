@@ -230,12 +230,22 @@ suspend fun <T : Media> mapMediaToItem(
         when {
             groupByYear -> timestamp.getYear()
             groupByMonth -> timestamp.getMonth()
-            else -> dateGrouper!!.classify(timestamp)
+            // A formatted label can repeat with custom formats; group by the actual local day.
+            else -> dateGrouper!!.localDay(timestamp).toString()
         }
     }
     val hasCloudOverrides = cloudGroupKeyOverrides.isNotEmpty()
-    groupedData.forEach { (date, data) ->
-        val dateHeader = MediaItem.Header<T>("header_$date", date, data.mapTo(HashSet(data.size)) { it.id })
+    groupedData.forEach { (groupKey, data) ->
+        val day = dateGrouper?.localDay(data.first().timestampFor(dateSource))
+        val date = if (day != null && dateGrouper != null) dateGrouper.classify(day) else groupKey
+        val title = if (day != null && dateGrouper != null) dateGrouper.classify(day, includeYear = true) else date
+        val fullDate = if (day != null && dateGrouper != null) timelineSecondaryDate(title, dateGrouper.fullDate(day)) else null
+        val dateHeader = MediaItem.Header<T>(
+            key = "header_$groupKey",
+            text = title,
+            data = data.mapTo(HashSet(data.size)) { it.id },
+            fullDateText = fullDate,
+        )
         headers.add(dateHeader)
         val groupedMedia = if (groupSimilarMedia) {
             // Use pre-computed override keys for cloud items so they group with local counterparts
