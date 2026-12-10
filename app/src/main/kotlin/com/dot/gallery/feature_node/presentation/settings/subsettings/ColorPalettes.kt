@@ -7,6 +7,7 @@ package com.dot.gallery.feature_node.presentation.settings.subsettings
 
 import androidx.compose.runtime.Stable
 import kotlinx.serialization.Serializable
+import kotlin.random.Random
 
 @Stable
 @Serializable
@@ -30,3 +31,7 @@ internal val presetPalettes = listOf(
     ColorPaletteOption("Brown", 0xFF5D4037.toInt(), "FF5D4037"),
     ColorPaletteOption("Lime", 0xFF9E9D24.toInt(), "FF9E9D24"),
 )
+
+/** Persist a different seed on each tap, without changing the light/dark preference. */
+internal fun nextRandomPaletteSeed(currentSeed: String, random: Random = Random.Default): String =
+    presetPalettes.filterNot { it.hexKey.equals(currentSeed, ignoreCase = true) }.random(random).hexKey

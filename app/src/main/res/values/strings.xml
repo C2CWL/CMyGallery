@@ -850,6 +850,8 @@
 
     <!-- Settings Overhaul: New Section Names & Summaries -->
     <string name="settings_appearance">外观</string>
+    <string name="settings_random_theme_color">随机取色</string>
+    <string name="settings_random_theme_color_summary">点按更换应用配色，保留深浅色设置</string>
     <string name="settings_appearance_summary">主题、颜色、深色模式、视觉效果</string>
     <string name="settings_visual_effects_header">视觉效果</string>
     <string name="settings_font_header">字体</string>
