@@ -47,14 +47,12 @@ fun getMonth(extendedFormat: String, defaultFormat: String, date: String): Strin
     return try {
         val dateFormatExtended = SimpleDateFormat(extendedFormat, ComposeLocale.getCurrentAndroid()).parse(date)
         val cal = Calendar.getInstance(ComposeLocale.getCurrentAndroid()).apply { timeInMillis = dateFormatExtended!!.time }
-        val month = cal.getDisplayName(Calendar.MONTH, Calendar.LONG_FORMAT, ComposeLocale.getCurrentAndroid())!!
-        val year = cal.get(Calendar.YEAR)
-        "$month $year"
+        timelineMonthLabel(cal, includeYear = true, locale = ComposeLocale.getCurrentAndroid())
     } catch (e: ParseException) {
         try {
             val dateFormat = SimpleDateFormat(defaultFormat, ComposeLocale.getCurrentAndroid()).parse(date)
             val cal = Calendar.getInstance(ComposeLocale.getCurrentAndroid()).apply { timeInMillis = dateFormat!!.time }
-            cal.getDisplayName(Calendar.MONTH, Calendar.LONG_FORMAT, ComposeLocale.getCurrentAndroid())!!
+            timelineMonthLabel(cal, includeYear = false, locale = ComposeLocale.getCurrentAndroid())
         } catch (e: ParseException) {
             ""
         }
@@ -109,6 +107,7 @@ fun systemDatePattern(skeleton: String): String {
  * locale-correct date portion with the device 12/24-hour time where relevant.
  */
 fun systemDateTimePattern(context: Context, field: SystemDateFormatField): String {
+    simplifiedChineseTimelinePattern(ComposeLocale.getCurrentAndroid(), field)?.let { return it }
     return when (field) {
         SystemDateFormatField.WEEKLY -> systemDatePattern("EEEE")
         SystemDateFormatField.DEFAULT -> systemDatePattern("MMMMEEEEd")
@@ -120,6 +119,31 @@ fun systemDateTimePattern(context: Context, field: SystemDateFormatField): Strin
         SystemDateFormatField.EXIF ->
             systemDatePattern("yMMMMd") + " • " + systemTimePattern(context)
     }
+}
+
+private fun Locale.isSimplifiedChinese(): Boolean =
+    language == "zh" && (script == "Hans" ||
+        (script.isEmpty() && country !in setOf("TW", "HK", "MO")))
+
+internal fun simplifiedChineseTimelinePattern(locale: Locale, field: SystemDateFormatField): String? {
+    if (!locale.isSimplifiedChinese()) return null
+    return when (field) {
+        SystemDateFormatField.WEEKLY -> "EEE"
+        SystemDateFormatField.DEFAULT -> "M'月'd'日 · 'EEE"
+        SystemDateFormatField.EXTENDED -> "yyyy'年'M'月'd'日 · 'EEE"
+        else -> null
+    }
+}
+
+internal fun timelineMonthLabel(date: Calendar, includeYear: Boolean, locale: Locale): String {
+    val month = date.get(Calendar.MONTH)
+    val year = date.get(Calendar.YEAR)
+    if (locale.isSimplifiedChinese()) {
+        val numericMonth = "${month + 1}月"
+        return if (includeYear) "${year}年$numericMonth" else numericMonth
+    }
+    val name = date.getDisplayName(Calendar.MONTH, Calendar.LONG_FORMAT, locale).orEmpty()
+    return if (includeYear) "$name $year" else name
 }
 
 /**
@@ -181,11 +205,11 @@ fun Long.getDate(
 fun Long.getMonth(): String {
     val currentDate = Calendar.getInstance(ComposeLocale.getCurrentAndroid()).apply { timeInMillis = System.currentTimeMillis() }
     val mediaDate = Calendar.getInstance(ComposeLocale.getCurrentAndroid()).apply { timeInMillis = this@getMonth * 1000L }
-    val month = mediaDate.getDisplayName(Calendar.MONTH, Calendar.LONG_FORMAT, ComposeLocale.getCurrentAndroid())!!
-    val year = mediaDate.get(Calendar.YEAR)
-    return if (currentDate.get(Calendar.YEAR) != mediaDate.get(Calendar.YEAR))
-        "$month $year"
-    else month
+    return timelineMonthLabel(
+        mediaDate,
+        includeYear = currentDate.get(Calendar.YEAR) != mediaDate.get(Calendar.YEAR),
+        locale = ComposeLocale.getCurrentAndroid(),
+    )
 }
 
 fun Long.getYear(): String {
