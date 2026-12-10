@@ -20,7 +20,6 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -52,17 +51,17 @@ fun MetadataRemovalSheet(
     onConfirm: (MetadataRemovalMode, MetadataSaveMode) -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    var selectedMode by remember { mutableStateOf(MetadataRemovalMode.LOCATION) }
-    var selectedSaveMode by remember { mutableStateOf(MetadataSaveMode.SAVE_COPY) }
     if (!state.isVisible) return
+    var selectedMode by remember(capability) {
+        mutableStateOf(
+            if (capability?.supports(MetadataRemovalMode.EVERYTHING) == true) MetadataRemovalMode.EVERYTHING
+            else MetadataRemovalMode.LOCATION
+        )
+    }
+    var selectedSaveMode by remember { mutableStateOf(MetadataSaveMode.SAVE_COPY) }
 
     val limitation = capability?.limitation
     val supported = capability?.supports(selectedMode) == true
-    LaunchedEffect(capability) {
-        if (capability != null && !capability.supports(selectedMode)) {
-            selectedMode = MetadataRemovalMode.entries.firstOrNull(capability::supports) ?: selectedMode
-        }
-    }
     ModalBottomSheet(
         sheetState = state.sheetState,
         onDismissRequest = {

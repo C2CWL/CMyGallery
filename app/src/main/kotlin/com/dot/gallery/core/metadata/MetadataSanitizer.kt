@@ -59,8 +59,9 @@ class AndroidMetadataSanitizer @Inject constructor(
                 (hasOpaqueSelectiveMetadata(uri, format) || hasEmbeddedExifThumbnail(uri))
             ) {
                 return@withContext base.copy(
-                    supportedModes = emptySet(),
-                    limitation = "This file contains nested or opaque metadata that cannot currently be removed safely."
+                    supportedModes = base.supportedModes - MetadataRemovalMode.LOCATION,
+                    limitation = if (base.supports(MetadataRemovalMode.EVERYTHING)) null else
+                        "此文件含有无法安全清理的嵌套元数据。"
                 )
             }
             base
@@ -124,7 +125,8 @@ class AndroidMetadataSanitizer @Inject constructor(
                     "Motion Photo sanitization is unavailable until its embedded video and linkage can be preserved."
                 )
             }
-            if (format in setOf(MediaContainerFormat.JPEG, MediaContainerFormat.PNG, MediaContainerFormat.WEBP) &&
+            if (mode != MetadataRemovalMode.EVERYTHING &&
+                format in setOf(MediaContainerFormat.JPEG, MediaContainerFormat.PNG, MediaContainerFormat.WEBP) &&
                 (hasOpaqueSelectiveMetadata(backup, format) || hasEmbeddedExifThumbnail(backup))
             ) {
                 return@withContext SanitizationResult.Unsupported(
@@ -134,9 +136,27 @@ class AndroidMetadataSanitizer @Inject constructor(
             }
             val sourceSha256 = sha256(backup)
             val beforeFingerprint = MediaEssenceFingerprint.calculate(backup, format)
-            LosslessMetadataRewriter.rewrite(backup, candidate, format, mode)
+            if (mode == MetadataRemovalMode.EVERYTHING) {
+                val orientation = try {
+                    readOrientation(backup)
+                } catch (_: IOException) {
+                    return@withContext SanitizationResult.MalformedInput("无法读取照片方向。")
+                }
+                try {
+                    StrictPhotoMetadata.rewrite(backup, candidate, format, orientation)
+                } catch (_: IllegalArgumentException) {
+                    return@withContext SanitizationResult.Unsupported(format, "此文件含有无法安全清理的结构。")
+                } catch (_: IllegalStateException) {
+                    return@withContext SanitizationResult.Unsupported(format, "此文件含有无法安全清理的扩展。")
+                }
+                if (readOrientation(candidate) != orientation) {
+                    return@withContext SanitizationResult.VerificationFailed("清理后无法保持原始照片方向。")
+                }
+            } else {
+                LosslessMetadataRewriter.rewrite(backup, candidate, format, mode)
+            }
             FileOutputStream(candidate, true).use { it.fd.sync() }
-            if (!MetadataVerifier.verify(candidate, format, mode)) {
+            if (!verifyMetadata(candidate, format, mode)) {
                 return@withContext SanitizationResult.VerificationFailed("The sanitized candidate still contains selected metadata.")
             }
             val afterFingerprint = MediaEssenceFingerprint.calculate(candidate, format)
@@ -202,6 +222,14 @@ class AndroidMetadataSanitizer @Inject constructor(
         }
     }
 
+    private fun verifyMetadata(file: File, format: MediaContainerFormat, mode: MetadataRemovalMode): Boolean =
+        if (mode == MetadataRemovalMode.EVERYTHING) StrictPhotoMetadata.verify(file, format)
+        else MetadataVerifier.verify(file, format, mode)
+
+    private fun readOrientation(file: File): Int =
+        ExifInterface(file.absolutePath).getAttributeInt(ExifInterface.TAG_ORIENTATION, 1)
+            .let { if (it == 0) 1 else it }
+
     private fun saveCandidateCopy(
         candidate: File,
         media: Media,
@@ -210,7 +238,11 @@ class AndroidMetadataSanitizer @Inject constructor(
         expectedFingerprint: String
     ): Uri {
         val values = ContentValues().apply {
-            put(MediaStore.MediaColumns.DISPLAY_NAME, sanitizedCopyName(media.label))
+            val copyName = if (mode == MetadataRemovalMode.EVERYTHING) {
+                val extension = if (format == MediaContainerFormat.JPEG) "jpg" else "png"
+                "clean_${UUID.randomUUID()}.$extension"
+            } else sanitizedCopyName(media.label)
+            put(MediaStore.MediaColumns.DISPLAY_NAME, copyName)
             put(MediaStore.MediaColumns.MIME_TYPE, media.mimeType)
             put(MediaStore.MediaColumns.RELATIVE_PATH, media.relativePath)
             put(MediaStore.MediaColumns.IS_PENDING, 1)
@@ -220,7 +252,11 @@ class AndroidMetadataSanitizer @Inject constructor(
         try {
             writeFileToUri(candidate, copyUri)
             verifyOutput(copyUri, candidate, media, format, mode, expectedFingerprint)
-            restoreMediaColumns(copyUri, media.timestamp, media.takenTimestamp)
+            if (mode == MetadataRemovalMode.EVERYTHING) {
+                restoreMediaColumns(copyUri, dateModified = null, dateTaken = null)
+            } else {
+                restoreMediaColumns(copyUri, media.timestamp, media.takenTimestamp)
+            }
             verifyOutput(copyUri, candidate, media, format, mode, expectedFingerprint)
             return copyUri
         } catch (error: Exception) {
@@ -245,12 +281,12 @@ class AndroidMetadataSanitizer @Inject constructor(
         }
     }
 
-    private fun restoreMediaColumns(uri: Uri, dateModified: Long, dateTaken: Long?) {
+    private fun restoreMediaColumns(uri: Uri, dateModified: Long?, dateTaken: Long?) {
         val updated = resolver.update(
             uri,
             ContentValues().apply {
                 put(MediaStore.MediaColumns.IS_PENDING, 0)
-                put(MediaStore.MediaColumns.DATE_MODIFIED, dateModified)
+                dateModified?.let { put(MediaStore.MediaColumns.DATE_MODIFIED, it) }
                 dateTaken?.let { put(MediaStore.MediaColumns.DATE_TAKEN, it) }
             },
             null,
@@ -314,7 +350,7 @@ class AndroidMetadataSanitizer @Inject constructor(
             FileInputStream(verification).use {
                 MediaFormatDetector.detect(it, media.mimeType, media.label)
             } == format &&
-                MetadataVerifier.verify(verification, format, mode) &&
+                verifyMetadata(verification, format, mode) &&
                 MediaEssenceFingerprint.calculate(verification, format) == expectedFingerprint
         } finally {
             verification.delete()
