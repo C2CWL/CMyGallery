@@ -835,8 +835,8 @@
     <string name="ppi">PPI</string>
     <string name="ppcm">PPCM</string>
     <string name="ppi_resolution_string">" • %1$.1f × %2$.1f %3$s"</string>
-    <string name="at_kbps">" @ %1$s"</string>
-    <string name="video_fps">%.1f fps</string>
+    <string name="at_kbps">@ %1$s</string>
+    <string name="video_fps">%1$s 帧/秒</string>
     <string name="collecting_metadata">正在收集元数据…</string>
     <string name="database">数据库</string>
     <string name="refresh_metadata">刷新元数据</string>

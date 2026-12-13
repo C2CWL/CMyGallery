@@ -286,9 +286,10 @@ fun Media.retrieveMetadata(
                 )
             }
             md.frameRate?.let {
-                var content = context.getString(R.string.video_fps, it)
+                val locale = context.resources.configuration.locales[0] ?: Locale.getDefault()
+                var content = context.getString(R.string.video_fps, String.format(locale, "%.1f", it))
                 md.bitRate?.let {
-                    content += context.getString(R.string.at_kbps, it.toBitrateString())
+                    content += " " + context.getString(R.string.at_kbps, it.toBitrateString())
                 }
                 info += InfoRow(
                     icon = Icons.Outlined.Info,
