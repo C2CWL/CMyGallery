@@ -145,7 +145,7 @@ open class VaultViewModel @Inject constructor(
                 withContext(Dispatchers.Main.immediate) { onSuccess() }
             } else {
                 if (vaultState.value.vaults.firstOrNull { it.name == vault.name } != null) {
-                    onFailed("Already exists")
+                    onFailed("已存在同名保险库")
                     return@launch
                 }
                 repository.createVault(

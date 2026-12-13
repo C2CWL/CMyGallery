@@ -175,7 +175,7 @@ class CloudMediaViewModel @Inject constructor(
             if (cloudAlbum == null) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    error = "Cloud album not found"
+                    error = "找不到云端相册"
                 )
                 return@launch
             }

@@ -236,7 +236,7 @@ class FrameSourceMaterializer @Inject constructor(
         val info = MotionPhotoHelper.parseInfo(context, prepared.sourceUri)
             ?: run {
                 prepared.deleteIfOwned()
-                throw FrameSourceException("No embedded motion clip")
+                throw FrameSourceException("找不到内嵌的动态片段")
             }
         val videoFile = prepared.localFile?.takeIf { it.exists() }
             ?.let { MotionPhotoHelper.extractVideoFromFile(it, info, sourceDirectory) }
@@ -334,7 +334,7 @@ class FrameSourceMaterializer @Inject constructor(
         val conservative = if (required > Long.MAX_VALUE - MIN_FREE_AFTER_PREPARE) {
             Long.MAX_VALUE
         } else required + MIN_FREE_AFTER_PREPARE
-        if (available < conservative) throw FrameSourceException("Not enough free storage")
+        if (available < conservative) throw FrameSourceException("可用存储空间不足")
     }
 
     private fun sessionFile(extension: String): File =

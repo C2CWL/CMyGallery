@@ -162,7 +162,7 @@ class FCastSession @Inject constructor(
 
     private fun checkNetworkPermissions(): String? {
         if (!hasPermission(Manifest.permission.INTERNET))
-            return "Internet permission is required for casting"
+            return context.getString(R.string.cmy_cast_internet_required)
         return null
     }
 
@@ -370,7 +370,7 @@ class FCastSession @Inject constructor(
                 _state.update {
                     it.copy(
                         isConnecting = false,
-                        connectionError = "Network permission denied"
+                        connectionError = context.getString(R.string.cmy_cast_permission_denied)
                     )
                 }
                 cleanupConnection()
@@ -379,7 +379,7 @@ class FCastSession @Inject constructor(
                 _state.update {
                     it.copy(
                         isConnecting = false,
-                        connectionError = e.message ?: "Connection failed"
+                        connectionError = e.message ?: context.getString(R.string.cmy_cast_connection_failed)
                     )
                 }
                 cleanupConnection()
@@ -432,7 +432,7 @@ class FCastSession @Inject constructor(
                 _state.update {
                     it.copy(
                         connectedDevice = null,
-                        connectionError = "Connection lost",
+                        connectionError = context.getString(R.string.cmy_cast_connection_lost),
                         castingMediaId = null
                     )
                 }
@@ -521,7 +521,7 @@ class FCastSession @Inject constructor(
         } catch (e: Exception) {
             printWarning("FCast: Failed to start HTTP server: ${e.message}")
             _state.update {
-                it.copy(connectionError = "Failed to start media server: ${e.message}")
+                it.copy(connectionError = context.getString(R.string.cmy_cast_media_server_failed))
             }
         }
     }
@@ -548,7 +548,7 @@ class FCastSession @Inject constructor(
                 )
 
                 val url = server.getMediaUrl(token)
-                    ?: throw IllegalStateException("Cannot determine LAN URL")
+                    ?: throw IllegalStateException(context.getString(R.string.cmy_cast_lan_url_unavailable))
 
                 val playMsg = PlayMessage(
                     container = media.mimeType,
@@ -584,7 +584,7 @@ class FCastSession @Inject constructor(
                 server.registerFile(token = token, file = file, mimeType = mimeType)
 
                 val url = server.getMediaUrl(token)
-                    ?: throw IllegalStateException("Cannot determine LAN URL")
+                    ?: throw IllegalStateException(context.getString(R.string.cmy_cast_lan_url_unavailable))
 
                 val playMsg = PlayMessage(
                     container = mimeType,

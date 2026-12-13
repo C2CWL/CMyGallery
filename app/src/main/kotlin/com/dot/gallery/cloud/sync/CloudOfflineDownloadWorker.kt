@@ -160,11 +160,11 @@ class CloudOfflineDownloadWorker @AssistedInject constructor(
         if (!url.startsWith("http", ignoreCase = true)) {
             val frame = provider.getVideoThumbnailBytes(asset.remoteId, size.thumb)
             if (frame == null || frame.isEmpty()) {
-                DownloadOutcome.Failure("No offline preview is available", retryable = false)
+                DownloadOutcome.Failure("没有可用的离线预览", retryable = false)
             } else if (cache.storePinned(key, frame, "image/jpeg")) {
                 DownloadOutcome.Success
             } else {
-                DownloadOutcome.Failure("Unable to save the offline preview", retryable = false)
+                DownloadOutcome.Failure("无法保存离线预览", retryable = false)
             }
         } else {
             val builder = Request.Builder().url(url)
@@ -182,7 +182,7 @@ class CloudOfflineDownloadWorker @AssistedInject constructor(
                 when {
                     bytes.isEmpty() -> DownloadOutcome.Failure("Empty preview response", retryable = true)
                     cache.storePinned(key, bytes, contentType) -> DownloadOutcome.Success
-                    else -> DownloadOutcome.Failure("Unable to save the offline preview", retryable = false)
+                    else -> DownloadOutcome.Failure("无法保存离线预览", retryable = false)
                 }
             }
         }

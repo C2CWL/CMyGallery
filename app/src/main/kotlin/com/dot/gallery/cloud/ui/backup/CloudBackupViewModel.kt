@@ -5,6 +5,7 @@
 
 package com.dot.gallery.cloud.ui.backup
 
+import com.dot.gallery.R
 import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -249,7 +250,7 @@ class CloudBackupViewModel @Inject constructor(
     fun scanBackupStatus() {
         scanJob?.cancel()
         scanJob = viewModelScope.launch {
-            _uiState.value = _uiState.value.copy(isScanning = true, scanProgress = "Loading albums…")
+            _uiState.value = _uiState.value.copy(isScanning = true, scanProgress = context.getString(R.string.cmy_backup_loading_albums))
 
             // Resolve every active account backed by a sync-capable provider. We list
             // ALL such accounts (even those with no albums selected yet) so the
@@ -384,7 +385,12 @@ class CloudBackupViewModel @Inject constructor(
                             candidates.chunked(VERIFICATION_BATCH_SIZE).forEachIndexed { chunkIndex, chunk ->
                                 val checked = (chunkIndex * VERIFICATION_BATCH_SIZE).coerceAtMost(candidates.size)
                                 _uiState.value = _uiState.value.copy(
-                                    scanProgress = "Verifying ${checked + 1}–${(checked + chunk.size).coerceAtMost(candidates.size)} of ${candidates.size} items…"
+                                    scanProgress = context.getString(
+                                        R.string.cmy_backup_verify_range,
+                                        checked + 1,
+                                        (checked + chunk.size).coerceAtMost(candidates.size),
+                                        candidates.size
+                                    )
                                 )
                                 val hashed = chunk.mapNotNull { media ->
                                     hashOf(media)?.let { hash -> media to hash }
@@ -480,7 +486,7 @@ class CloudBackupViewModel @Inject constructor(
 
                     publishAccounts(refined, isScanning = false)
                     if (verificationFailed) {
-                        _uiState.value = _uiState.value.copy(error = "Some backup items could not be verified")
+                        _uiState.value = _uiState.value.copy(error = context.getString(R.string.cmy_backup_partial_verification))
                     } else {
                         persistAccounts(refined)
                     }

@@ -50,7 +50,7 @@ class PrivateFolderViewModel @Inject constructor(
                 path = pm.uri.toString(),
                 relativePath = "",
                 albumID = PRIVATE_FOLDER_ALBUM_ID,
-                albumLabel = "Private folder",
+                albumLabel = "私密文件夹",
                 timestamp = pm.lastModified / 1000,
                 fullDate = (pm.lastModified / 1000).getDate(
                     Constants.DEFAULT_DATE_FORMAT

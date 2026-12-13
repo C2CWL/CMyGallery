@@ -35,38 +35,38 @@ private data class FormatRow(
 )
 
 private val timeRows = listOf(
-    FormatRow("H:mm", "24-hour (0–23)", "9:50"),
-    FormatRow("HH:mm", "24-hour (00–23)", "09:50"),
-    FormatRow("h:mm a", "12-hour + marker", "1:00 PM"),
-    FormatRow("hh:mm a", "12-hour (01–12) + marker", "01:00 PM"),
-    FormatRow("mm", "Minutes (2 digits)", "05"),
-    FormatRow("ss", "Seconds (2 digits)", "09"),
-    FormatRow("a", "AM/PM marker", "PM"),
+    FormatRow("H:mm", "24 小时制（0–23）", "9:50"),
+    FormatRow("HH:mm", "24 小时制（00–23）", "09:50"),
+    FormatRow("h:mm a", "12 小时制，含上午或下午", "1:00 下午"),
+    FormatRow("hh:mm a", "12 小时制（01–12），含上午或下午", "01:00 下午"),
+    FormatRow("mm", "分钟（两位）", "05"),
+    FormatRow("ss", "秒钟（两位）", "09"),
+    FormatRow("a", "上午或下午标记", "下午"),
 )
 
 private val dateRows = listOf(
-    FormatRow("yyyy", "Year (4 digits)", "2026"),
-    FormatRow("yy", "Year (2 digits)", "26"),
-    FormatRow("MMMM", "Month (full name)", "June"),
-    FormatRow("MMM", "Month (abbreviated)", "Jun"),
-    FormatRow("MM", "Month (2 digits)", "06"),
-    FormatRow("M", "Month (no padding)", "6"),
-    FormatRow("dd", "Day of month (2 digits)", "05"),
-    FormatRow("d", "Day of month (no padding)", "5"),
-    FormatRow("EEEE", "Weekday (full)", "Monday"),
-    FormatRow("EEE", "Weekday (abbreviated)", "Mon"),
-    FormatRow("D", "Day of year", "156"),
-    FormatRow("w", "Week of year", "23"),
-    FormatRow("G", "Era designator", "AD"),
+    FormatRow("yyyy", "年份（四位）", "2026"),
+    FormatRow("yy", "年份（两位）", "26"),
+    FormatRow("MMMM", "月份全称", "六月"),
+    FormatRow("MMM", "月份简称", "6月"),
+    FormatRow("MM", "月份（两位）", "06"),
+    FormatRow("M", "月份（不补零）", "6"),
+    FormatRow("dd", "每月日期（两位）", "05"),
+    FormatRow("d", "每月日期（不补零）", "5"),
+    FormatRow("EEEE", "星期全称", "星期一"),
+    FormatRow("EEE", "星期简称", "周一"),
+    FormatRow("D", "一年中的第几天", "156"),
+    FormatRow("w", "一年中的第几周", "23"),
+    FormatRow("G", "纪元标记", "公元"),
 )
 
 private val standardRows = listOf(
-    FormatRow("yyyy-MM-dd", "ISO 8601 date", "2026-06-15"),
-    FormatRow("dd/MM/yyyy", "European date", "15/06/2026"),
-    FormatRow("MM/dd/yyyy", "US date", "06/15/2026"),
-    FormatRow("MMMM d, yyyy", "Long text date", "June 15, 2026"),
-    FormatRow("EEE, MMM d", "Abbreviated date", "Mon, Jun 15"),
-    FormatRow("EEEE, MMMM d, yyyy", "Full text date", "Monday, June 15, 2026"),
+    FormatRow("yyyy-MM-dd", "ISO 8601 日期", "2026-06-15"),
+    FormatRow("dd/MM/yyyy", "欧洲常用日期", "15/06/2026"),
+    FormatRow("MM/dd/yyyy", "美国常用日期", "06/15/2026"),
+    FormatRow("MMMM d, yyyy", "长文本日期", "六月 15, 2026"),
+    FormatRow("EEE, MMM d", "简写日期", "周一, 6月 15"),
+    FormatRow("EEEE, MMMM d, yyyy", "完整文本日期", "星期一, 六月 15, 2026"),
 )
 
 @OptIn(ExperimentalMaterial3Api::class)

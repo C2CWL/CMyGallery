@@ -38,11 +38,11 @@ object HelpMockData {
             path = "/storage/emulated/0/DCIM/Camera/IMG_${1000 + i}.jpg",
             relativePath = "DCIM/Camera/",
             albumID = 1L,
-            albumLabel = "Camera",
+            albumLabel = "相机",
             timestamp = 1735689600L - (i * 86400L),
             expiryTimestamp = null,
             takenTimestamp = 1735689600L - (i * 86400L),
-            fullDate = "January ${i}, 2026",
+            fullDate = "2026年1月${i}日",
             mimeType = if (i % 5 == 0) "video/mp4" else "image/jpeg",
             favorite = if (i == 3 || i == 7) 1 else 0,
             trashed = 0,
@@ -61,9 +61,9 @@ object HelpMockData {
             path = "/storage/emulated/0/DCIM/Camera/IMG_${1000 + i}.jpg",
             relativePath = "DCIM/Camera/",
             albumID = 1L,
-            albumLabel = "Camera",
+            albumLabel = "相机",
             timestamp = 1735689600L - (i * 86400L),
-            fullDate = "January ${i}, 2026",
+            fullDate = "2026年1月${i}日",
             mimeType = "image/jpeg",
             favorite = 0,
             trashed = 1,
@@ -73,7 +73,7 @@ object HelpMockData {
 
     private val MOCK_HEADER: MediaItem.Header<Media.UriMedia> = MediaItem.Header(
         key = "header_January 2026",
-        text = "January 2026",
+        text = "2026年1月",
         data = MOCK_PHOTOS.map { it.id }.toSet()
     )
 
@@ -90,7 +90,7 @@ object HelpMockData {
         mappedMedia = MOCK_MAPPED_MEDIA,
         mappedMediaWithMonthly = MOCK_MAPPED_MEDIA,
         headers = listOf(MOCK_HEADER),
-        dateHeader = "January 2026",
+        dateHeader = "2026年1月",
         isLoading = false,
         error = ""
     )
@@ -120,9 +120,9 @@ object HelpMockData {
     )
 
     val MOCK_ALBUMS: List<Album> = listOf(
-        Album(id = 1L, label = "Camera", uri = Uri.EMPTY, pathToThumbnail = "", relativePath = "DCIM/Camera/", timestamp = 0, count = 245),
-        Album(id = 2L, label = "Screenshots", uri = Uri.EMPTY, pathToThumbnail = "", relativePath = "Pictures/Screenshots/", timestamp = 0, count = 89),
-        Album(id = 3L, label = "Download", uri = Uri.EMPTY, pathToThumbnail = "", relativePath = "Download/", timestamp = 0, count = 34),
+        Album(id = 1L, label = "相机", uri = Uri.EMPTY, pathToThumbnail = "", relativePath = "DCIM/Camera/", timestamp = 0, count = 245),
+        Album(id = 2L, label = "屏幕截图", uri = Uri.EMPTY, pathToThumbnail = "", relativePath = "Pictures/Screenshots/", timestamp = 0, count = 89),
+        Album(id = 3L, label = "下载", uri = Uri.EMPTY, pathToThumbnail = "", relativePath = "Download/", timestamp = 0, count = 34),
         Album(id = 4L, label = "WhatsApp", uri = Uri.EMPTY, pathToThumbnail = "", relativePath = "Pictures/WhatsApp/", timestamp = 0, count = 567),
     )
 
@@ -140,16 +140,16 @@ object HelpMockData {
         isLoading = false
     )
 
-    val MOCK_CATEGORIES = listOf("Nature", "Food", "People", "Travel", "Pets", "Architecture")
+    val MOCK_CATEGORIES = listOf("自然", "美食", "人物", "旅行", "宠物", "建筑")
 
     val MOCK_EXIF_ROWS = listOf(
-        "Date" to "Jan 15, 2026, 3:42 PM",
-        "Camera" to "Google Pixel 9 Pro",
-        "Resolution" to "4032 × 3024",
-        "Size" to "4.2 MB",
+        "日期" to "2026年1月15日 15:42",
+        "相机" to "Google Pixel 9 Pro",
+        "分辨率" to "4032 × 3024",
+        "大小" to "4.2 MB",
         "ISO" to "125",
-        "Focal length" to "6.81mm",
-        "Location" to "Bucharest, Romania"
+        "焦距" to "6.81mm",
+        "地点" to "罗马尼亚布加勒斯特"
     )
 
     /**
@@ -166,31 +166,31 @@ object HelpMockData {
 
     val MOCK_CATEGORIES_WITH_COUNT: List<CategoryWithMediaCount> = listOf(
         CategoryWithMediaCount(
-            id = 1L, name = "Nature", searchTerms = "nature,landscape,trees",
+            id = 1L, name = "自然", searchTerms = "nature,landscape,trees",
             embedding = null, referenceImageIds = emptyList(), threshold = 0.5f, isUserCreated = false,
             isPinned = true, createdAt = 1735689600000L, updatedAt = 1735689600000L,
             mediaCount = 42, thumbnailMediaId = 1L
         ),
         CategoryWithMediaCount(
-            id = 2L, name = "People", searchTerms = "people,portrait,face",
+            id = 2L, name = "人物", searchTerms = "people,portrait,face",
             embedding = null, referenceImageIds = emptyList(), threshold = 0.5f, isUserCreated = false,
             isPinned = false, createdAt = 1735689600000L, updatedAt = 1735689600000L,
             mediaCount = 28, thumbnailMediaId = 3L
         ),
         CategoryWithMediaCount(
-            id = 3L, name = "Food", searchTerms = "food,meal,dish",
+            id = 3L, name = "美食", searchTerms = "food,meal,dish",
             embedding = null, referenceImageIds = emptyList(), threshold = 0.5f, isUserCreated = true,
             isPinned = false, createdAt = 1735689600000L, updatedAt = 1735689600000L,
             mediaCount = 15, thumbnailMediaId = 5L
         ),
         CategoryWithMediaCount(
-            id = 4L, name = "Architecture", searchTerms = "building,architecture,city",
+            id = 4L, name = "建筑", searchTerms = "building,architecture,city",
             embedding = null, referenceImageIds = emptyList(), threshold = 0.5f, isUserCreated = false,
             isPinned = false, createdAt = 1735689600000L, updatedAt = 1735689600000L,
             mediaCount = 12, thumbnailMediaId = 7L
         ),
         CategoryWithMediaCount(
-            id = 5L, name = "Pets", searchTerms = "pet,dog,cat,animal",
+            id = 5L, name = "宠物", searchTerms = "pet,dog,cat,animal",
             embedding = null, referenceImageIds = emptyList(), threshold = 0.5f, isUserCreated = true,
             isPinned = true, createdAt = 1735689600000L, updatedAt = 1735689600000L,
             mediaCount = 8, thumbnailMediaId = 9L
@@ -198,14 +198,14 @@ object HelpMockData {
     )
 
     val MOCK_LOCATIONS: List<LocationMedia> = listOf(
-        LocationMedia(media = MOCK_PHOTOS[0], location = "Bucharest, Romania"),
-        LocationMedia(media = MOCK_PHOTOS[1], location = "Bucharest, Romania"),
-        LocationMedia(media = MOCK_PHOTOS[2], location = "Paris, France"),
-        LocationMedia(media = MOCK_PHOTOS[3], location = "Paris, France"),
-        LocationMedia(media = MOCK_PHOTOS[4], location = "Paris, France"),
-        LocationMedia(media = MOCK_PHOTOS[5], location = "New York, United States"),
-        LocationMedia(media = MOCK_PHOTOS[6], location = "Tokyo, Japan"),
-        LocationMedia(media = MOCK_PHOTOS[7], location = "Tokyo, Japan"),
+        LocationMedia(media = MOCK_PHOTOS[0], location = "罗马尼亚布加勒斯特"),
+        LocationMedia(media = MOCK_PHOTOS[1], location = "罗马尼亚布加勒斯特"),
+        LocationMedia(media = MOCK_PHOTOS[2], location = "法国巴黎"),
+        LocationMedia(media = MOCK_PHOTOS[3], location = "法国巴黎"),
+        LocationMedia(media = MOCK_PHOTOS[4], location = "法国巴黎"),
+        LocationMedia(media = MOCK_PHOTOS[5], location = "美国纽约"),
+        LocationMedia(media = MOCK_PHOTOS[6], location = "日本东京"),
+        LocationMedia(media = MOCK_PHOTOS[7], location = "日本东京"),
     )
 
     val MOCK_METADATA_VIEW_STATE = MetadataViewState(
@@ -214,21 +214,21 @@ object HelpMockData {
             MetadataDirectory(
                 name = "EXIF",
                 tags = listOf(
-                    MetadataTag("Date/Time Original", "2026:01:15 15:42:30"),
-                    MetadataTag("Make", "Google"),
-                    MetadataTag("Model", "Pixel 9 Pro"),
-                    MetadataTag("F-Number", "f/1.7"),
-                    MetadataTag("ISO Speed Ratings", "125"),
-                    MetadataTag("Focal Length", "6.81 mm"),
-                    MetadataTag("Exposure Time", "1/120 sec"),
+                    MetadataTag("原始拍摄时间", "2026:01:15 15:42:30"),
+                    MetadataTag("制造商", "Google"),
+                    MetadataTag("型号", "Pixel 9 Pro"),
+                    MetadataTag("光圈值", "f/1.7"),
+                    MetadataTag("ISO 感光度", "125"),
+                    MetadataTag("焦距", "6.81 mm"),
+                    MetadataTag("曝光时间", "1/120 秒"),
                 )
             ),
             MetadataDirectory(
                 name = "JPEG",
                 tags = listOf(
-                    MetadataTag("Image Width", "4032 pixels"),
-                    MetadataTag("Image Height", "3024 pixels"),
-                    MetadataTag("Compression Type", "Baseline"),
+                    MetadataTag("图像宽度", "4032 像素"),
+                    MetadataTag("图像高度", "3024 像素"),
+                    MetadataTag("压缩类型", "基线式"),
                 )
             ),
         )
@@ -237,29 +237,29 @@ object HelpMockData {
     val MOCK_SETTINGS: List<SettingsEntity> = listOf(
         SettingsEntity.SwitchPreference(
             icon = Icons.Outlined.BrowseGallery,
-            title = "Auto-hide search bar",
-            summary = "Hide search bar when scrolling",
+            title = "自动隐藏搜索栏",
+            summary = "滚动时隐藏搜索栏",
             isChecked = true,
             screenPosition = Position.Top
         ),
         SettingsEntity.SwitchPreference(
             icon = Icons.Outlined.GridView,
-            title = "Group similar media",
-            summary = "Cluster photos taken at the same time",
+            title = "归组相似媒体",
+            summary = "将同时拍摄的照片归为一组",
             isChecked = false,
             screenPosition = Position.Middle
         ),
         SettingsEntity.SwitchPreference(
             icon = Icons.Outlined.Favorite,
-            title = "Show favorite icon",
-            summary = "Display heart on favorited media",
+            title = "显示收藏图标",
+            summary = "在收藏的项目上显示爱心",
             isChecked = true,
             screenPosition = Position.Middle
         ),
         SettingsEntity.SwitchPreference(
             icon = Icons.Outlined.Security,
-            title = "Secure mode",
-            summary = "Hide content in recent apps",
+            title = "安全模式",
+            summary = "在最近应用中隐藏内容",
             isChecked = false,
             screenPosition = Position.Bottom
         ),

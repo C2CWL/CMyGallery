@@ -602,7 +602,7 @@ private fun EditorMarkupPreviewMini(modifier: Modifier = Modifier) {
 @OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun VaultPreviewMini(modifier: Modifier = Modifier) {
-    val mockVault = remember { Vault(name = "My Vault") }
+    val mockVault = remember { Vault(name = "我的保险库") }
     val mockVaultState = remember {
         mutableStateOf(VaultState(vaults = listOf(mockVault), isLoading = false))
     }

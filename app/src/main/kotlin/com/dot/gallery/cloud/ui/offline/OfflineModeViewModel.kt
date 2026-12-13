@@ -306,7 +306,7 @@ class OfflineModeViewModel @Inject constructor(
 
             if (provider == null) {
                 _accountSheet.updateIf(configId) {
-                    it.copy(loading = false, error = "Account is offline — connect to manage albums")
+                    it.copy(loading = false, error = "此账号处于离线状态。连接后即可管理相册。")
                 }
                 return@launch
             }

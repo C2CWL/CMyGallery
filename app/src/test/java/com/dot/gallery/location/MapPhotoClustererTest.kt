@@ -199,8 +199,8 @@ class MapPhotoClustererTest {
         val previous = Locale.getDefault()
         Locale.setDefault(Locale.GERMANY)
         try {
-            assertEquals("Unknown Location", locationLabel(null, null, 0.0, 0.0))
-            assertEquals("Unknown Location", locationLabel(null, null, -0.0, -0.0))
+            assertEquals("未知地点", locationLabel(null, null, 0.0, 0.0))
+            assertEquals("未知地点", locationLabel(null, null, -0.0, -0.0))
             assertFalse(locationLabel(null, null, 0.0, -0.0).contains("0,0000"))
         } finally {
             Locale.setDefault(previous)

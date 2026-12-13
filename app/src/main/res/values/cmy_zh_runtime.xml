@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="cmy_share_link_label">分享链接</string>
+    <string name="cmy_nextcloud_login_failed">登录 Nextcloud 失败</string>
+    <string name="cmy_login_browser_unavailable">没有可用的浏览器</string>
+    <string name="cmy_server_url_required">请输入服务器地址</string>
+    <string name="cmy_connection_failed">连接失败</string>
+    <string name="cmy_build_provider_unavailable">当前版本不支持此服务</string>
+    <string name="cmy_save_failed">保存失败</string>
+    <string name="cmy_cast_internet_required">投屏需要网络权限</string>
+    <string name="cmy_cast_permission_denied">未授予网络权限</string>
+    <string name="cmy_cast_connection_failed">无法连接投屏设备</string>
+    <string name="cmy_cast_connection_lost">投屏连接已断开</string>
+    <string name="cmy_cast_media_server_failed">无法启动投屏媒体服务</string>
+    <string name="cmy_cast_lan_url_unavailable">无法确定局域网地址</string>
+    <string name="cmy_backup_loading_albums">正在加载相册…</string>
+    <string name="cmy_backup_partial_verification">部分备份项目无法验证</string>
+    <string name="cmy_backup_verify_range">正在验证第 %1$d–%2$d 项，共 %3$d 项…</string>
+    <string name="cmy_backup_hash_verified">按内容哈希验证</string>
+    <string name="cmy_backup_no_duplicates">未发现重复项目</string>
+    <string name="cmy_backup_duplicates">发现 %1$d 个本地项目已备份到云端</string>
+</resources>
