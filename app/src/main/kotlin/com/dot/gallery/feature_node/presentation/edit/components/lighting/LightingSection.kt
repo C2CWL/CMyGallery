@@ -52,7 +52,7 @@ fun LightingSection(
             val filterType = tool.toVariableFilterType()
             SelectableItem(
                 icon = tool.icon,
-                title = tool.name,
+                title = tool.translatedName,
                 selected = appliedAdjustments.isApplied(filterType),
                 horizontal = isSupportingPanel,
                 onItemClick = { onItemClick(tool) },
