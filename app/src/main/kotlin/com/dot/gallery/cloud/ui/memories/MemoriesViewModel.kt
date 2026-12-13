@@ -54,7 +54,7 @@ class MemoriesViewModel @Inject constructor(
                 provider?.isAvailable == true && ProviderCapability.MEMORIES in provider.capabilities
             }
             if (accounts.isEmpty()) {
-                _uiState.value = MemoriesUiState(error = "No memories provider available")
+                _uiState.value = MemoriesUiState(error = "没有可用的回忆服务")
                 return@launch
             }
 

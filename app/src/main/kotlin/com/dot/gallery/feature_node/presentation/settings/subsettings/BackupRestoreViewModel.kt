@@ -92,7 +92,7 @@ class BackupRestoreViewModel @Inject constructor(
             }
             _exportPhase.value = result.fold(
                 onSuccess = { ExportPhase.Done(it) },
-                onFailure = { ExportPhase.Failed(it.message ?: "Export failed") }
+                onFailure = { ExportPhase.Failed(it.message ?: "导出失败") }
             )
         }
     }
@@ -166,7 +166,7 @@ class BackupRestoreViewModel @Inject constructor(
                 if (it is BackupPasswordException) {
                     ImportPhase.NeedsPassword(source, wrongPassword = true)
                 } else {
-                    ImportPhase.Failed(it.message ?: "Import failed")
+                    ImportPhase.Failed(it.message ?: "导入失败")
                 }
             }
         )
@@ -188,7 +188,7 @@ class BackupRestoreViewModel @Inject constructor(
                     if (it is BackupPasswordException) {
                         ImportPhase.NeedsPassword(configuring.source, wrongPassword = true)
                     } else {
-                        ImportPhase.Failed(it.message ?: "Import failed")
+                        ImportPhase.Failed(it.message ?: "导入失败")
                     }
                 }
             )

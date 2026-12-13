@@ -250,7 +250,7 @@ internal fun buildActionableLocations(
     geoMedia: List<GeoMedia>,
     cachedCloudMedia: List<CloudMediaEntity>,
     mediaById: Map<Long, Media.UriMedia> = emptyMap(),
-    unknownLocationLabel: String = "Unknown Location",
+    unknownLocationLabel: String = "未知地点",
 ): List<LocationMedia> {
     val locationByMediaId = LinkedHashMap<Long, LocationMedia>()
 
@@ -357,7 +357,7 @@ internal fun locationLabel(
     country: String?,
     latitude: Double?,
     longitude: Double?,
-    unknownLocationLabel: String = "Unknown Location",
+    unknownLocationLabel: String = "未知地点",
 ): String {
     val named = listOfNotNull(
         city?.trim()?.takeIf(String::isNotBlank),

@@ -31,7 +31,7 @@ class FrameExportWorker @AssistedInject constructor(
         val localFile = localPath?.takeIf(String::isNotBlank)?.let(::File)
         val owned = inputData.getBoolean(KEY_OWNED_SOURCE, false)
         val sourceUri = inputData.getString(KEY_SOURCE_URI)?.let(Uri::parse)
-            ?: return@withContext failureWithCleanup("Prepared source is missing", owned, localFile)
+            ?: return@withContext failureWithCleanup("找不到准备好的源文件", owned, localFile)
         val identities = inputData.getStringArray(KEY_IDENTITIES)
             ?.mapNotNull(FrameIdentity::decode)
             ?.distinct()
@@ -39,10 +39,10 @@ class FrameExportWorker @AssistedInject constructor(
             ?.take(FrameSelectionReducer.MAX_SELECTION)
             .orEmpty()
         if (identities.isEmpty()) {
-            return@withContext failureWithCleanup("No frames selected", owned, localFile)
+            return@withContext failureWithCleanup("尚未选中任何视频帧", owned, localFile)
         }
         val source = decodeSource(inputData)
-            ?: return@withContext failureWithCleanup("Source metadata is missing", owned, localFile)
+            ?: return@withContext failureWithCleanup("缺少源文件的元数据", owned, localFile)
         val format = FrameExportFormat.fromPersisted(inputData.getString(KEY_FORMAT))
         val decoder = FrameDecoderSession(appContext, sourceUri, localFile)
         val writer = ExtractedFrameWriter(appContext.contentResolver)
@@ -83,7 +83,7 @@ class FrameExportWorker @AssistedInject constructor(
             if (error is CancellationException) throw error
             Result.failure(
                 workDataOf(
-                    KEY_ERROR to (error.message ?: "Frame export failed"),
+                    KEY_ERROR to (error.message ?: "导出视频帧失败"),
                     KEY_SAVED_URIS to saved.toTypedArray(),
                     KEY_FAILED_COUNT to (failed + identities.size - saved.size - failed).coerceAtLeast(failed),
                     KEY_WARNING_COUNT to warnings,
@@ -117,7 +117,7 @@ class FrameExportWorker @AssistedInject constructor(
         val required = bytesPerFrame * count + MIN_FREE_AFTER_EXPORT
         val storagePath = appContext.getExternalFilesDir(null)?.absolutePath ?: appContext.filesDir.absolutePath
         if (StatFs(storagePath).availableBytes < required) {
-            throw FrameSourceException("Not enough free storage")
+            throw FrameSourceException("可用存储空间不足")
         }
     }
 

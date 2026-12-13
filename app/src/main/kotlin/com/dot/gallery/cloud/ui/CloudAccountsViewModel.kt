@@ -265,7 +265,7 @@ class CloudAccountsViewModel @Inject constructor(
                         CloudAuthenticationState.Expired
                     } else {
                         CloudAuthenticationState.Failed(
-                            message = error.message ?: "Nextcloud sign-in failed",
+                            message = error.message ?: appContext.getString(R.string.cmy_nextcloud_login_failed),
                             kind = error.kind,
                             unsupported = error.kind == InteractiveAuthErrorKind.UNSUPPORTED
                         )
@@ -277,7 +277,7 @@ class CloudAccountsViewModel @Inject constructor(
                 verifiedFingerprint = null
                 _addServerState.value = _addServerState.value.copy(
                     authenticationState = CloudAuthenticationState.Failed(
-                        error.message ?: "Nextcloud sign-in failed"
+                        error.message ?: appContext.getString(R.string.cmy_nextcloud_login_failed)
                     ),
                     browserLaunchEvent = null,
                     testSuccess = false
@@ -298,7 +298,7 @@ class CloudAccountsViewModel @Inject constructor(
         verifiedFingerprint = null
         _addServerState.value = _addServerState.value.copy(
             browserLaunchEvent = null,
-            authenticationState = CloudAuthenticationState.Failed("No browser is available")
+            authenticationState = CloudAuthenticationState.Failed(appContext.getString(R.string.cmy_login_browser_unavailable))
         )
     }
 
@@ -403,7 +403,7 @@ class CloudAccountsViewModel @Inject constructor(
     fun testConnection() {
         val state = _addServerState.value
         if (state.serverUrl.isBlank()) {
-            _addServerState.value = state.copy(testResult = "Server URL is required", testSuccess = false)
+            _addServerState.value = state.copy(testResult = appContext.getString(R.string.cmy_server_url_required), testSuccess = false)
             return
         }
         interactiveAuthJob?.cancel()
@@ -419,10 +419,10 @@ class CloudAccountsViewModel @Inject constructor(
                 verifiedFingerprint = null
                 _addServerState.value = _addServerState.value.copy(
                     isTesting = false,
-                    testResult = error.message ?: "Connection failed",
+                    testResult = error.message ?: appContext.getString(R.string.cmy_connection_failed),
                     testSuccess = false,
                     authenticationState = CloudAuthenticationState.Failed(
-                        error.message ?: "Connection failed"
+                        error.message ?: appContext.getString(R.string.cmy_connection_failed)
                     )
                 )
             }
@@ -432,7 +432,7 @@ class CloudAccountsViewModel @Inject constructor(
     private suspend fun verifyCandidate(state: AddServerUiState) {
         val config = urlResolver.resolve(buildConfig(state))
         val provider = providerInitializer.createTransientProvider(state.providerType) as? RemoteMediaProvider
-            ?: throw IllegalStateException("Provider not available. Is it enabled in this build?")
+            ?: throw IllegalStateException(appContext.getString(R.string.cmy_build_provider_unavailable))
         provider.configure(config)
         provider.authenticate(config).getOrThrow()
         verifiedFingerprint = stateFingerprint(state)
@@ -510,9 +510,9 @@ class CloudAccountsViewModel @Inject constructor(
                 verifiedFingerprint = null
                 _addServerState.value = _addServerState.value.copy(
                     isSaving = false,
-                    error = e.message ?: "Save failed",
+                    error = e.message ?: appContext.getString(R.string.cmy_save_failed),
                     testSuccess = false,
-                    authenticationState = CloudAuthenticationState.Failed(e.message ?: "Save failed")
+                    authenticationState = CloudAuthenticationState.Failed(e.message ?: appContext.getString(R.string.cmy_save_failed))
                 )
             }
         }

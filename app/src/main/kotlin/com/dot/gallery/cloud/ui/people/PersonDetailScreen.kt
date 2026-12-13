@@ -489,14 +489,14 @@ private fun formatBirthDate(millis: Long): String {
 private fun formatBirthDateDisplay(birthDate: String): String {
     return try {
         val parsed = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US).parse(birthDate)
-        parsed?.let { java.text.SimpleDateFormat("MMM d, yyyy", java.util.Locale.getDefault()).format(it) } ?: birthDate
+        parsed?.let { java.text.SimpleDateFormat("yyyy年M月d日", java.util.Locale.SIMPLIFIED_CHINESE).format(it) } ?: birthDate
     } catch (_: Exception) { birthDate }
 }
 
 private fun personDateRange(media: List<Media.UriMedia>): Pair<String, String>? {
     val stamps = media.map { it.definedTimestamp * 1000L }.filter { it > 0 }
     if (stamps.isEmpty()) return null
-    val format = java.text.SimpleDateFormat("MMM yyyy", java.util.Locale.getDefault())
+    val format = java.text.SimpleDateFormat("yyyy年M月", java.util.Locale.SIMPLIFIED_CHINESE)
     return format.format(java.util.Date(stamps.min())) to format.format(java.util.Date(stamps.max()))
 }
 

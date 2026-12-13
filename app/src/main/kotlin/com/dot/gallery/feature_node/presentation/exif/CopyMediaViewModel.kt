@@ -272,7 +272,7 @@ class CopyMediaViewModel @Inject constructor(
                 _cloudCopyState.value = _cloudCopyState.value.copy(
                     active = false,
                     finished = true,
-                    message = error.message ?: "Could not start cloud copy"
+                    message = error.message ?: "无法开始复制到云端"
                 )
             }
         }

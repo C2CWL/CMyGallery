@@ -83,7 +83,7 @@ class SharedLinksViewModel @Inject constructor(
                 _uiState.value = _uiState.value.copy(
                     allLinks = emptyList(),
                     isLoading = false,
-                    error = "No share link provider configured"
+                    error = "尚未配置支持分享链接的服务"
                 )
                 return@launch
             }

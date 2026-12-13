@@ -117,7 +117,7 @@ open class PickerViewModel @Inject constructor(
                         }
                     }
                     val error = if (mediaResult is Resource.Error) mediaResult.message
-                        ?: "An error occurred" else ""
+                        ?: "读取相册时出错" else ""
                     if (error.isNotEmpty()) {
                         return@combine Resource.Error(message = error)
                     }
@@ -148,7 +148,7 @@ open class PickerViewModel @Inject constructor(
                 }
             }
             val error = if (mediaResult is Resource.Error) mediaResult.message
-                ?: "An error occurred" else ""
+                ?: "读取相册时出错" else ""
             if (error.isNotEmpty()) {
                 return@combine Resource.Error(message = error)
             }
@@ -183,7 +183,7 @@ open class PickerViewModel @Inject constructor(
                 )
             }
             val error = if (albumsResult is Resource.Error) albumsResult.message
-                ?: "An error occurred" else ""
+                ?: "读取相册时出错" else ""
             if (data.isEmpty()) {
                 return@combine AlbumState(albums = listOf(emptyAlbum), error = error)
             }
@@ -218,7 +218,7 @@ open class PickerViewModel @Inject constructor(
                     path = pm.uri.toString(),
                     relativePath = "",
                     albumID = PRIVATE_FOLDER_ALBUM_ID,
-                    albumLabel = "Private folder",
+                    albumLabel = "私密文件夹",
                     timestamp = pm.lastModified / 1000,
                     fullDate = (pm.lastModified / 1000).getDate(Constants.DEFAULT_DATE_FORMAT),
                     mimeType = pm.mimeType,

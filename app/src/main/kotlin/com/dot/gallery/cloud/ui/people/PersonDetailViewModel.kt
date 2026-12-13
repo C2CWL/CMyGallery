@@ -267,7 +267,7 @@ class PersonDetailViewModel @Inject constructor(
             if (person == null) {
                 _uiState.value = _uiState.value.copy(
                     isLoading = false,
-                    error = "Person account not available"
+                    error = "人物所属的云端账号不可用"
                 )
                 return@launch
             }

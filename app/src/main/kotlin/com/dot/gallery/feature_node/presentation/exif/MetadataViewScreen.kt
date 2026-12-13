@@ -127,7 +127,7 @@ fun MetadataViewScreen(
                     val isExpanded = expandedDirs[dirKey] != false
                     item(key = "header_$dirKey") {
                         MetadataDirectoryHeader(
-                            name = directory.name,
+                            name = metadataDirectoryDisplayName(directory.name),
                             tagCount = directory.tags.size,
                             isExpanded = isExpanded,
                             onClick = {
@@ -149,7 +149,7 @@ fun MetadataViewScreen(
                             }
                             SettingsItem(
                                 item = SettingsEntity.Preference(
-                                    title = tag.name,
+                                    title = metadataTagDisplayName(tag.name),
                                     summary = tag.description,
                                     screenPosition = position
                                 ),

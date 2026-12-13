@@ -399,7 +399,7 @@ private fun HeroDashboard(
             uploadState.totalItems
         )
         uploadState.isWorkerRunning -> stringResource(R.string.cloud_upload_syncing)
-        else -> "Verified by content hash"
+        else -> stringResource(R.string.cmy_backup_hash_verified)
     }
 
     Column(

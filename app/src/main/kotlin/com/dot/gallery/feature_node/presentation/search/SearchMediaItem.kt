@@ -28,10 +28,10 @@ data class SearchMediaItem(
 
 private val MIME_TYPE_LABELS = mapOf(
     // Image types
-    "image/jpeg" to "JPEGs",
-    "image/jpg" to "JPEGs",
-    "image/png" to "PNGs",
-    "image/gif" to "GIFs",
+    "image/jpeg" to "JPEG 图像",
+    "image/jpg" to "JPEG 图像",
+    "image/png" to "PNG 图像",
+    "image/gif" to "GIF 图像",
     "image/webp" to "WebP",
     "image/heif" to "HEIF",
     "image/heic" to "HEIC",
@@ -49,27 +49,27 @@ private val MIME_TYPE_LABELS = mapOf(
     "image/x-olympus-orf" to "ORF RAW",
     "image/x-fuji-raf" to "RAF RAW",
     // Video types
-    "video/mp4" to "MP4 Videos",
-    "video/3gpp" to "3GP Videos",
-    "video/3gpp2" to "3GP2 Videos",
-    "video/webm" to "WebM Videos",
-    "video/quicktime" to "MOV Videos",
-    "video/x-matroska" to "MKV Videos",
-    "video/avi" to "AVI Videos",
-    "video/x-msvideo" to "AVI Videos",
-    "video/x-ms-wmv" to "WMV Videos",
-    "video/ogg" to "OGG Videos",
-    "video/mpeg" to "MPEG Videos",
-    "video/x-flv" to "FLV Videos",
+    "video/mp4" to "MP4 视频",
+    "video/3gpp" to "3GP 视频",
+    "video/3gpp2" to "3GP2 视频",
+    "video/webm" to "WebM 视频",
+    "video/quicktime" to "MOV 视频",
+    "video/x-matroska" to "MKV 视频",
+    "video/avi" to "AVI 视频",
+    "video/x-msvideo" to "AVI 视频",
+    "video/x-ms-wmv" to "WMV 视频",
+    "video/ogg" to "OGG 视频",
+    "video/mpeg" to "MPEG 视频",
+    "video/x-flv" to "FLV 视频",
 )
 
 /**
  * Converts a raw MIME type string to a human-readable label.
  *
  * Examples:
- * - `image/jpeg`    → "JPEGs"
- * - `image/png`     → "PNGs"
- * - `video/mp4`     → "MP4 Videos"
+ * - `image/jpeg`    → "JPEG 图像"
+ * - `image/png`     → "PNG 图像"
+ * - `video/mp4`     → "MP4 视频"
  * - `image/x-adobe-dng` → "DNG RAW"
  * - `image/unknown` → "UNKNOWN Images"  (fallback)
  * - `video/unknown` → "UNKNOWN Videos"  (fallback)
@@ -87,9 +87,9 @@ fun String.toReadableMimeType(): String {
         .uppercase()
 
     return when (type) {
-        "image" -> "$cleanSubtype Images"
-        "video" -> "$cleanSubtype Videos"
-        "audio" -> "$cleanSubtype Audio"
-        else -> "$cleanSubtype Files"
+        "image" -> "$cleanSubtype 图像"
+        "video" -> "$cleanSubtype 视频"
+        "audio" -> "$cleanSubtype 音频"
+        else -> "$cleanSubtype 文件"
     }
 }

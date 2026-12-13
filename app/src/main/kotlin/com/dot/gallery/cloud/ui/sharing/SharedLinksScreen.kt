@@ -180,7 +180,7 @@ fun SharedLinksScreen() {
                             onCopyLink = {
                                 val url = viewModel.getShareUrl(link)
                                 val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                clipboard.setPrimaryClip(ClipData.newPlainText("Shared Link", url))
+                                clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.cmy_share_link_label), url))
                                 Toast.makeText(
                                     context,
                                     linkCopiedText,
@@ -312,7 +312,7 @@ private fun SharedLinkItem(
     onCopyLink: () -> Unit,
     onDelete: () -> Unit
 ) {
-    val dateFormat = remember { SimpleDateFormat("MMM d, yyyy", Locale.getDefault()) }
+    val dateFormat = remember { SimpleDateFormat("yyyy年M月d日", Locale.SIMPLIFIED_CHINESE) }
 
     Row(
         modifier = Modifier

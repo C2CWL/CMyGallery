@@ -51,7 +51,7 @@ class FrameDecoderSession(
             setRetrieverDataSource()
             setExtractorDataSource()
             videoTrackIndex = findVideoTrack()
-            if (videoTrackIndex < 0) throw FrameDecodeException("Unsupported codec")
+            if (videoTrackIndex < 0) throw FrameDecodeException("不支持此编码格式")
             extractor.selectTrack(videoTrackIndex)
             val format = extractor.getTrackFormat(videoTrackIndex)
             val durationUs = retriever.metadataLong(MediaMetadataRetriever.METADATA_KEY_DURATION)
@@ -76,7 +76,7 @@ class FrameDecoderSession(
                 ?: format.intOrNull(MediaFormat.KEY_ROTATION)
                 ?: 0
             if (durationUs <= 0L || width <= 0 || height <= 0) {
-                throw FrameDecodeException("Video metadata is unavailable")
+                throw FrameDecodeException("无法读取视频元数据")
             }
             sourceWidth = width
             sourceHeight = height
@@ -176,7 +176,7 @@ class FrameDecoderSession(
                     targetWidth,
                     targetHeight,
                 )
-            }.getOrNull() ?: throw FrameDecodeException("Frame unavailable")
+            }.getOrNull() ?: throw FrameDecodeException("无法读取此帧")
             val normalized = normalize(frame)
             previewCache.put(key, normalized)
             normalized
@@ -195,7 +195,7 @@ class FrameDecoderSession(
                         MediaMetadataRetriever.OPTION_CLOSEST,
                     )
                 }
-            }.getOrNull() ?: throw FrameDecodeException("Frame unavailable")
+            }.getOrNull() ?: throw FrameDecodeException("无法读取此帧")
             normalize(frame)
         }
     }
@@ -303,11 +303,11 @@ class FrameDecoderSession(
 
     private fun checkPrepared() {
         checkOpen()
-        if (!::metadata.isInitialized) throw FrameDecodeException("Decoder is not prepared")
+        if (!::metadata.isInitialized) throw FrameDecodeException("解码器尚未就绪")
     }
 
     private fun checkOpen() {
-        if (closed) throw FrameDecodeException("Decoder is closed")
+        if (closed) throw FrameDecodeException("解码器已关闭")
     }
 
     suspend fun closeSafely() {

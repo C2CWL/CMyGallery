@@ -285,8 +285,8 @@ class CloudUploadSettingsViewModel @Inject constructor(
                         scannedCount = localMedia.size,
                         totalCount = localMedia.size,
                         duplicates = duplicateMedia,
-                        message = if (duplicateMedia.isEmpty()) "No duplicates found"
-                        else "Found ${duplicateMedia.size} local items already on cloud"
+                        message = if (duplicateMedia.isEmpty()) context.getString(R.string.cmy_backup_no_duplicates)
+                        else context.getString(R.string.cmy_backup_duplicates, duplicateMedia.size)
                     )
                 } catch (e: CancellationException) {
                     throw e
