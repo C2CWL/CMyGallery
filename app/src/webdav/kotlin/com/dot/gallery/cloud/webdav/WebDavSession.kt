@@ -26,6 +26,8 @@ class WebDavSession(
     val config: CloudServerConfig,
     val webDavClient: WebDavClient
 ) {
+    internal val indexPages = WebDavIndexPages<WebDavMediaScan>()
+
     /** Lazily-built OCS client. Only ownCloud/Nextcloud dialects use it. */
     val ocs: OcsApiClient by lazy {
         OcsApiClient(okHttpClient, baseUrl, username, password)

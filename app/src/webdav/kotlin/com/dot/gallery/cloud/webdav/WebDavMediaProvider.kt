@@ -94,6 +94,7 @@ open class WebDavMediaProvider(
     override val connectionState: StateFlow<ConnectionState> = _connectionState.asStateFlow()
 
     private var currentConfig: CloudServerConfig? = null
+    @Volatile
     private var session: WebDavSession? = null
     private val webDavClient: WebDavClient? get() = session?.webDavClient
     private val checksumMutex = Mutex()
@@ -190,16 +191,19 @@ open class WebDavMediaProvider(
 
     override fun getRemoteAssets(page: Int, pageSize: Int): Flow<Resource<List<CloudMediaEntity>>> = flow {
         try {
-            val client = webDavClient ?: throw IllegalStateException("Not configured")
-            val configId = currentConfig?.id ?: 0L
-            val scan = scanMediaFiles(client, "")
+            val activeSession = session ?: throw IllegalStateException("Not configured")
+            val client = activeSession.webDavClient
+            val configId = activeSession.config.id
+            val scan = activeSession.indexPages.scanForPage(page) { scanMediaFiles(client, "") }
+            currentCoroutineContext().ensureActive()
+            check(session === activeSession) { "WebDAV session changed during index scan" }
             if (shouldReconcileWebDavScan(page, configId, scan.complete)) {
                 val pruned = cloudMediaDao.deleteMissingRemoteMedia(
                     configId,
                     dialect.providerType,
                     scan.files.map { client.relativePath(it.href) }
                 )
-                if (currentConfig?.syncRemoteDeletions == true && pruned.isNotEmpty()) {
+                if (session === activeSession && activeSession.config.syncRemoteDeletions && pruned.isNotEmpty()) {
                     deleteAppLocalCopies(context, pruned)
                 }
             }
@@ -662,7 +666,7 @@ open class WebDavMediaProvider(
             val client = webDavClient ?: throw IllegalStateException("Not configured")
             val configId = currentConfig?.id ?: throw IllegalStateException("Not configured")
             val remotePath = deterministicRemoteId(localMedia, targetPath)
-            val resource = client.propFind(remotePath, depth = 0).firstOrNull()
+            val resource = client.findResource(remotePath)
                 ?.takeUnless { it.isCollection }
                 ?: return@withContext Result.success(false)
             currentCoroutineContext().ensureActive()
@@ -782,11 +786,6 @@ open class WebDavMediaProvider(
 
     private fun isVideoPath(path: String): Boolean =
         path.substringAfterLast('.', "").lowercase() in videoExtensions
-
-    private data class WebDavMediaScan(
-        val files: List<WebDavResource>,
-        val complete: Boolean
-    )
 
     private fun scanMediaFiles(client: WebDavClient, path: String, depth: Int = 0): WebDavMediaScan {
         if (depth > 3) return WebDavMediaScan(emptyList(), false)

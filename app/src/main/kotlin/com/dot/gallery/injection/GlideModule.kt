@@ -77,6 +77,13 @@ class GlideModule: AppGlideModule() {
                 .setName("glide-source")
                 .build()
         )
+        // Cache hits decode on this executor too; keep visible thumbnails from queuing
+        // behind one worker without raising the existing memory or disk budgets.
+        builder.setDiskCacheExecutor(
+            GlideExecutor.newDiskCacheBuilder()
+                .setThreadCount((cores / 2).coerceIn(2, 4))
+                .build()
+        )
         // Bounded on-disk thumbnail cache (default is 250MB; make it explicit and stable).
         builder.setDiskCache(
             InternalCacheDiskCacheFactory(context, "image_manager_disk_cache", 250L * 1024 * 1024)

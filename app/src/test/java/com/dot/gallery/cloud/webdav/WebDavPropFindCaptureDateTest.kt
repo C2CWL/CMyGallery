@@ -46,6 +46,22 @@ class WebDavPropFindCaptureDateTest {
     }
 
     @Test
+    fun missingBackupObjectIsNotAnError() {
+        server.enqueue(MockResponse().setResponseCode(404))
+        assertEquals(null, client.findResource("missing.jpg"))
+        assertEquals("0", server.takeRequest().getHeader("Depth"))
+    }
+
+    @Test
+    fun otherLookupErrorsStillFail() {
+        listOf(401, 503).forEach { status ->
+            server.enqueue(MockResponse().setResponseCode(status))
+            val failure = runCatching { client.findResource("backup.jpg") }.exceptionOrNull()
+            assertEquals(status, (failure as com.dot.gallery.cloud.webdav.data.api.WebDavException).statusCode)
+        }
+    }
+
+    @Test
     fun propFindRequestsCreationDate() {
         server.enqueue(multistatus())
 
