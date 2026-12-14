@@ -275,9 +275,8 @@ private fun <T : Media> GridPinchZoomScope.MediaGridContentWithHeaders(
         val allKeys by rememberedDerivedState {
             mappedData.fastFilter { it is MediaItem.MediaViewItem<T> }.fastMap { it.key }
         }
-        val isScrolling by rememberedDerivedState {
-            gridState.isScrollInProgress
-        }
+        val gridInMotion = rememberTimelineGridInMotion(gridState)
+        val isScrolling by gridInMotion
         var canAnimate by rememberSaveable {
             mutableStateOf(!isScrolling)
         }
@@ -360,7 +359,7 @@ private fun <T : Media> GridPinchZoomScope.MediaGridContentWithHeaders(
         }
         // Phase 3 (#1076): publish debounced scroll-motion so cells load the cheap MOTION tier
         // during a fling and refine only once the grid settles.
-        val thumbnailMotion = rememberThumbnailMotionState({ gridState.isScrollInProgress })
+        val thumbnailMotion = rememberThumbnailMotionState({ gridInMotion.value })
         key(gridCells) {
         CompositionLocalProvider(
             LocalMediaCellState provides cellState,
@@ -520,9 +519,8 @@ private fun <T : Media> GridPinchZoomScope.MediaGridContent(
     val allKeys by rememberedDerivedState {
         mediaState.value.media.map { it.key }
     }
-    val isScrolling by rememberedDerivedState {
-        gridState.isScrollInProgress
-    }
+    val gridInMotion = rememberTimelineGridInMotion(gridState)
+    val isScrolling by gridInMotion
     var canAnimate by rememberSaveable {
         mutableStateOf(!isScrolling)
     }
@@ -566,7 +564,7 @@ private fun <T : Media> GridPinchZoomScope.MediaGridContent(
         MediaCellState(selectionActive, selectedMedia.value, favoriteIconPosition, cloudSyncStates)
     }
     // Phase 3 (#1076): publish debounced scroll-motion for the header-less media grid too.
-    val thumbnailMotion = rememberThumbnailMotionState({ gridState.isScrollInProgress })
+    val thumbnailMotion = rememberThumbnailMotionState({ gridInMotion.value })
 
     key(gridCells) {
     CompositionLocalProvider(
