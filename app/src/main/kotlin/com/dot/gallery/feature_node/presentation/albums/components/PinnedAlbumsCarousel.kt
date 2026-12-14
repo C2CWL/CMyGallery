@@ -15,30 +15,20 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AccountTree
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.view.updateLayoutParams
@@ -46,27 +36,27 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
-import com.bumptech.glide.integration.compose.ExperimentalGlideComposeApi
-import com.bumptech.glide.integration.compose.GlideImage
 import com.dot.gallery.R
 import com.dot.gallery.feature_node.domain.model.Album
-import com.dot.gallery.feature_node.presentation.common.components.OptionItem
-import com.dot.gallery.feature_node.presentation.common.components.OptionSheet
 import com.dot.gallery.feature_node.presentation.util.GlideInvalidation
 import com.dot.gallery.feature_node.presentation.util.rememberAppBottomSheetState
-import com.dot.gallery.ui.theme.Shapes
 import com.google.android.material.carousel.CarouselLayoutManager
 import com.google.android.material.carousel.MaskableFrameLayout
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
-@OptIn(ExperimentalGlideComposeApi::class)
 @Composable
 fun CarouselPinnedAlbums(
     modifier: Modifier = Modifier,
     albumList: List<Album>,
     onAlbumClick: (Album) -> Unit,
-    onAlbumLongClick: (Album) -> Unit,
+    onTogglePinClick: (Album) -> Unit,
+    onMoveAlbumToTrash: (Album) -> Unit,
+    onToggleIgnoreClick: (Album) -> Unit,
+    onToggleLockClick: (Album) -> Unit,
+    onAddToGroup: ((Album) -> Unit)? = null,
+    onMoveToSection: ((Album) -> Unit)? = null,
+    onMergeParentSubfolders: ((Album) -> Unit)? = null,
     mergedSubfolderIds: Set<Long> = emptySet(),
     subGalleryIds: Set<Long> = emptySet(),
     onToggleMergeSubfolders: ((Album) -> Unit)? = null,
@@ -74,9 +64,13 @@ fun CarouselPinnedAlbums(
 ) {
     val scope = rememberCoroutineScope()
     val appBottomSheetState = rememberAppBottomSheetState()
-    var currentAlbum: Album? by remember { mutableStateOf(null) }
-    val selectedAlbum = currentAlbum?.let { selected ->
-        albumList.firstOrNull { it.id == selected.id } ?: selected
+    var selectedAlbumId by rememberSaveable { mutableStateOf<Long?>(null) }
+    val selectedAlbum = albumList.firstOrNull { it.id == selectedAlbumId }
+    LaunchedEffect(selectedAlbumId, selectedAlbum == null) {
+        if (selectedAlbumId != null && selectedAlbum == null) {
+            appBottomSheetState.hide()
+            selectedAlbumId = null
+        }
     }
     val primaryTextColor = MaterialTheme.colorScheme.onSurface.toArgb()
     val secondaryTextColor = MaterialTheme.colorScheme.onSurfaceVariant.toArgb()
@@ -103,7 +97,7 @@ fun CarouselPinnedAlbums(
                 adapter = PinnedAlbumsAdapter(
                     onAlbumClick = onAlbumClick,
                     onAlbumLongClick = { album ->
-                        currentAlbum = album
+                        selectedAlbumId = album.id
                         scope.launch {
                             appBottomSheetState.show()
                         }
@@ -133,132 +127,25 @@ fun CarouselPinnedAlbums(
         }
     )
 
-    val unpinTitle = stringResource(R.string.unpin)
-    val mergeTitle = stringResource(
-        if (selectedAlbum?.id in mergedSubfolderIds) R.string.unmerge_subfolders
-        else R.string.merge_subfolders
-    )
-    val layoutTitle = stringResource(
-        if (selectedAlbum?.id in subGalleryIds) R.string.show_combined_timeline
-        else R.string.browse_subfolders
-    )
-    val tertiaryContainer = MaterialTheme.colorScheme.tertiaryContainer
-    val onTertiaryContainer = MaterialTheme.colorScheme.onTertiaryContainer
-    val optionList = remember(
-        selectedAlbum,
-        mergedSubfolderIds,
-        subGalleryIds,
-        onToggleMergeSubfolders,
-        onToggleMergedSubfolderDisplayMode,
-        mergeTitle,
-        layoutTitle
-    ) {
-        mutableStateListOf(
-            OptionItem(
-                text = unpinTitle,
-                containerColor = tertiaryContainer,
-                contentColor = onTertiaryContainer,
-                onClick = {
-                    scope.launch {
-                        appBottomSheetState.hide()
-                        currentAlbum?.let {
-                            onAlbumLongClick(it)
-                            currentAlbum = null
-                        }
-                    }
-                }
+    if (selectedAlbum != null) {
+        key(selectedAlbum.id) {
+            AlbumOptionSheet(
+                album = selectedAlbum,
+                appBottomSheetState = appBottomSheetState,
+                onTogglePinClick = onTogglePinClick,
+                onMoveAlbumToTrash = onMoveAlbumToTrash,
+                onToggleIgnoreClick = onToggleIgnoreClick,
+                onToggleLockClick = onToggleLockClick,
+                onAddToGroup = onAddToGroup,
+                onMoveToSection = onMoveToSection,
+                onToggleMergeSubfolders = onToggleMergeSubfolders,
+                onMergeParentSubfolders = onMergeParentSubfolders,
+                onToggleMergedSubfolderDisplayMode = onToggleMergedSubfolderDisplayMode,
+                isMergedSubfolder = selectedAlbum.id in mergedSubfolderIds,
+                isSubGallery = selectedAlbum.id in subGalleryIds,
             )
-        ).apply {
-            if (onToggleMergeSubfolders != null) {
-                add(
-                    OptionItem(
-                        icon = Icons.Outlined.AccountTree,
-                        text = mergeTitle,
-                        onClick = {
-                            scope.launch {
-                                appBottomSheetState.hide()
-                                currentAlbum?.let(onToggleMergeSubfolders)
-                                currentAlbum = null
-                            }
-                        }
-                    )
-                )
-            }
-            if (
-                selectedAlbum?.id in mergedSubfolderIds &&
-                onToggleMergedSubfolderDisplayMode != null
-            ) {
-                add(
-                    OptionItem(
-                        icon = Icons.Outlined.AccountTree,
-                        text = layoutTitle,
-                        onClick = {
-                            scope.launch {
-                                appBottomSheetState.hide()
-                                currentAlbum?.let(onToggleMergedSubfolderDisplayMode)
-                                currentAlbum = null
-                            }
-                        }
-                    )
-                )
-            }
         }
     }
-
-    OptionSheet(
-        state = appBottomSheetState,
-        optionList = arrayOf(optionList),
-        headerContent = {
-            selectedAlbum?.let { album ->
-                when (albumThumbnailPresentation(album.isLocked)) {
-                    AlbumThumbnailPresentation.LOCKED_PLACEHOLDER -> LockedAlbumThumbnail(
-                        modifier = Modifier.size(98.dp),
-                        iconModifier = Modifier.size(36.dp)
-                    )
-                    AlbumThumbnailPresentation.MEDIA -> GlideImage(
-                        modifier = Modifier
-                            .size(98.dp)
-                            .clip(Shapes.large),
-                        contentScale = ContentScale.Crop,
-                        model = album.uri,
-                        contentDescription = album.label,
-                        requestBuilderTransform = {
-                            it.signature(GlideInvalidation.signature(album))
-                        }
-                    )
-                }
-                Text(
-                    text = buildAnnotatedString {
-                        withStyle(
-                            style = SpanStyle(
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontStyle = MaterialTheme.typography.titleLarge.fontStyle,
-                                fontSize = MaterialTheme.typography.titleLarge.fontSize,
-                                letterSpacing = MaterialTheme.typography.titleLarge.letterSpacing
-                            )
-                        ) {
-                            append(album.label)
-                        }
-                        append("\n")
-                        withStyle(
-                            style = SpanStyle(
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontStyle = MaterialTheme.typography.bodyMedium.fontStyle,
-                                fontSize = MaterialTheme.typography.bodyMedium.fontSize,
-                                letterSpacing = MaterialTheme.typography.bodyMedium.letterSpacing
-                            )
-                        ) {
-                            append(stringResource(R.string.s_items, album.count))
-                        }
-                    },
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .fillMaxWidth()
-                )
-            }
-        }
-    )
 }
 
 private class PinnedAlbumsAdapter(

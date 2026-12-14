@@ -13,10 +13,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.State
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -210,6 +214,17 @@ fun <T : Media> rememberScrollbarSettings(
     return remember(headers, enabled) { timelineScrollbarSettings(enabled) }
 }
 
+// Discrete scrollbar jumps can leave isScrollInProgress false between drag events.
+private val LocalTimelineThumbHeld = staticCompositionLocalOf<State<Boolean>?> { null }
+
+@Composable
+internal fun rememberTimelineGridInMotion(state: LazyGridState): State<Boolean> {
+    val thumbHeld = LocalTimelineThumbHeld.current
+    return remember(state, thumbHeld) {
+        derivedStateOf { state.isScrollInProgress || thumbHeld?.value == true }
+    }
+}
+
 @Composable
 fun <T : Media> TimelineScroller(
     state: LazyGridState,
@@ -222,7 +237,8 @@ fun <T : Media> TimelineScroller(
 ) {
     if (!settings.enabled) content()
     else Box {
-        content()
+        val thumbHeld = remember(state) { mutableStateOf(false) }
+        CompositionLocalProvider(LocalTimelineThumbHeld provides thumbHeld) { content() }
         val feedbackManager = rememberFeedbackManager()
         InternalLazyVerticalGridScrollbar(
             state = state,
@@ -231,6 +247,7 @@ fun <T : Media> TimelineScroller(
             snapIndices = segments.snapIndices,
             snapScrollOffset = snapScrollOffset,
             onSnap = { feedbackManager.vibrate() },
+            onDraggingChanged = { thumbHeld.value = it },
             indicatorContent = { index, isSelected ->
                 // Immich-style label: month name, with the year appended for past years.
                 // Resolved via a precomputed binary-searchable segment table, so there is no

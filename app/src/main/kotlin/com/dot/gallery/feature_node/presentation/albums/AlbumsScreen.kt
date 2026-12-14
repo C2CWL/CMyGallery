@@ -344,10 +344,17 @@ fun AlbumsScreen(
                                                 style = MaterialTheme.typography.bodyLarge,
                                                 fontWeight = FontWeight.Medium
                                             )
+                                            val trashResult = rememberActivityResult()
                                             CarouselPinnedAlbums(
                                                 albumList = albumsState.value.albumsPinned,
                                                 onAlbumClick = onAlbumClick,
-                                                onAlbumLongClick = onAlbumLongClick,
+                                                onTogglePinClick = onAlbumLongClick,
+                                                onMoveAlbumToTrash = { onMoveAlbumToTrash(trashResult, it) },
+                                                onToggleIgnoreClick = onIgnoreAlbum,
+                                                onToggleLockClick = onLockAlbum,
+                                                onAddToGroup = onAddToGroup,
+                                                onMoveToSection = onMoveToSection,
+                                                onMergeParentSubfolders = onMergeParentSubfolders,
                                                 mergedSubfolderIds = mergedSubfolderIds,
                                                 subGalleryIds = subGalleryIds,
                                                 onToggleMergeSubfolders = onToggleMergeSubfolders,
@@ -706,10 +713,17 @@ fun AlbumsScreen(
                                             style = MaterialTheme.typography.bodyLarge,
                                             fontWeight = FontWeight.Medium
                                         )
+                                        val trashResult = rememberActivityResult()
                                         CarouselPinnedAlbums(
                                             albumList = albumsState.value.albumsPinned,
                                             onAlbumClick = onAlbumClick,
-                                            onAlbumLongClick = onAlbumLongClick,
+                                            onTogglePinClick = onAlbumLongClick,
+                                            onMoveAlbumToTrash = { onMoveAlbumToTrash(trashResult, it) },
+                                            onToggleIgnoreClick = onIgnoreAlbum,
+                                            onToggleLockClick = onLockAlbum,
+                                            onAddToGroup = onAddToGroup,
+                                            onMoveToSection = onMoveToSection,
+                                            onMergeParentSubfolders = onMergeParentSubfolders,
                                             mergedSubfolderIds = mergedSubfolderIds,
                                             subGalleryIds = subGalleryIds,
                                             onToggleMergeSubfolders = onToggleMergeSubfolders,
