@@ -8,7 +8,7 @@ package com.dot.gallery.feature_node.presentation.help.data
 import androidx.compose.runtime.Immutable
 
 /**
- * A single app release, authored as an English-only markdown file under
+ * A CMyGallery release, authored as a Simplified Chinese markdown file under
  * `assets/changelog/<versionCode>.md` and loaded by [ChangelogRepository].
  */
 @Immutable

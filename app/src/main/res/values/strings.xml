@@ -1378,14 +1378,14 @@
     <string name="add_selected">添加选中</string>
 
     <!-- Help & Tips Screen -->
-    <string name="help_title">帮助 &amp; 提示</string>
+    <string name="help_title">帮助和提示</string>
     <string name="help_summary">教程、提示和更新内容</string>
     <string name="help_whats_new">更新内容</string>
-    <string name="help_whats_new_subtitle">探索“图库”的新增功能</string>
+    <string name="help_whats_new_subtitle">查看 CMy相册 的更新记录</string>
     <string name="help_whats_new_in_version">v%s 中的更新内容</string>
     <string name="help_explore_whats_new">探索更新内容</string>
     <string name="help_get_started">开始</string>
-    <string name="help_make_most">充分利用“图库”的功能</string>
+    <string name="help_make_most">进阶功能</string>
     <string name="help_explore_tips">探索更多提示</string>
     <string name="help_done">完成</string>
     <string name="help_open_settings">打开设置</string>
@@ -1394,27 +1394,27 @@
     <string name="help_cat_basics">基础知识</string>
     <string name="help_cat_navigation">导航</string>
     <string name="help_cat_personalization">个性化</string>
-    <string name="help_cat_timeline_albums">时间轴 &amp; 相册设置</string>
-    <string name="help_cat_viewing">照片 &amp; 视频查看</string>
+    <string name="help_cat_timeline_albums">时间轴和相册设置</string>
+    <string name="help_cat_viewing">查看照片和视频</string>
     <string name="help_cat_viewer_actions">媒体查看器操作</string>
     <string name="help_cat_viewer_settings">媒体查看器设置</string>
     <string name="help_cat_editing">照片编辑</string>
     <string name="help_cat_search">搜索</string>
     <string name="help_cat_ai">AI 功能</string>
-    <string name="help_cat_albums">相册 &amp; 合集</string>
+    <string name="help_cat_albums">相册和合集</string>
     <string name="help_cat_vault">保险库</string>
-    <string name="help_cat_cloud_sync">云 &amp; 同步</string>
-    <string name="help_cat_fav_trash">收藏 &amp; 回收站</string>
+    <string name="help_cat_cloud_sync">云相册和同步</string>
+    <string name="help_cat_fav_trash">收藏和回收站</string>
     <string name="help_cat_locations">位置浏览</string>
-    <string name="help_cat_metadata">元数据 &amp; EXIF</string>
+    <string name="help_cat_metadata">元数据和 EXIF</string>
     <string name="help_cat_settings_appearance">设置：外观</string>
     <string name="help_cat_settings_general">设置：常规</string>
     <string name="help_cat_settings_navigation">设置：导航</string>
     <string name="help_cat_settings_smart">设置：智能功能</string>
     <string name="help_cat_settings_security">设置：安全</string>
-    <string name="help_cat_gestures">手势 &amp; 快捷方式</string>
-    <string name="help_cat_selection_actions">选择 &amp; 批量操作</string>
-    <string name="help_cat_accessibility">无障碍 &amp; 高级设置</string>
+    <string name="help_cat_gestures">手势和快捷方式</string>
+    <string name="help_cat_selection_actions">选择和批量操作</string>
+    <string name="help_cat_accessibility">无障碍和高级设置</string>
 
     <!-- FCast -->
     <string name="cancel">取消</string>

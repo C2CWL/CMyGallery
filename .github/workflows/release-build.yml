@@ -36,6 +36,9 @@ jobs:
             echo 'release-only=false' >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Verify bundled help changelog
+        run: python3 .github/scripts/check_help_changelog.py
+
       - name: Set up JDK 21
         if: steps.release-scope.outputs.release-only != 'true'
         uses: actions/setup-java@v4
