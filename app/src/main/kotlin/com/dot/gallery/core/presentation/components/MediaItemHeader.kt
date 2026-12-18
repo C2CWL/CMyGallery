@@ -22,6 +22,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -38,6 +41,7 @@ fun MediaItemHeader(
     showAsBig: Boolean = false,
     bigHeaderOnly: Boolean = false,
     isChecked: MutableState<Boolean>,
+    fullDate: String? = null,
     onChecked: (() -> Unit)? = null
 ) {
     val isCheckVisible by LocalMediaSelector.current.isSelectionActive.collectAsStateWithLifecycle()
@@ -64,13 +68,26 @@ fun MediaItemHeader(
     val headerTextStyle by rememberedDerivedState(showAsBig) {
         if (showAsBig) bigTextStyle else smallTextStyle
     }
+    val dateStyle = SpanStyle(
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        fontSize = MaterialTheme.typography.labelLarge.fontSize,
+        fontWeight = FontWeight.Normal,
+    )
+    val title = remember(date, fullDate, dateStyle) {
+        buildAnnotatedString {
+            append(date)
+            if (fullDate != null) {
+                withStyle(dateStyle) { append("  $fullDate") }
+            }
+        }
+    }
     Row(
         modifier = headerModifier,
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
-            text = date,
+            text = title,
             style = headerTextStyle,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.then(

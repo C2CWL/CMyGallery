@@ -14,6 +14,7 @@ import kotlinx.parcelize.Parcelize
 import java.text.ParseException
 import java.text.SimpleDateFormat
 import java.time.Instant
+import java.time.LocalDate
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.TimeUnit
@@ -120,10 +121,6 @@ fun systemDateTimePattern(context: Context, field: SystemDateFormatField): Strin
             systemDatePattern("yMMMMd") + " • " + systemTimePattern(context)
     }
 }
-
-private fun Locale.isSimplifiedChinese(): Boolean =
-    language == "zh" && (script == "Hans" ||
-        (script.isEmpty() && country !in setOf("TW", "HK", "MO")))
 
 internal fun simplifiedChineseTimelinePattern(locale: Locale, field: SystemDateFormatField): String? {
     if (!locale.isSimplifiedChinese()) return null
@@ -298,14 +295,25 @@ class DateGrouper(
     private val zone = reusableCal.timeZone.toZoneId()
     private val today = Instant.now().atZone(zone).toLocalDate()
 
-    fun classify(timestampSec: Long): String {
-        val timestamp = Instant.ofEpochSecond(timestampSec)
-        reusableCal.timeInMillis = timestamp.toEpochMilli()
-        return when (timelineDayBucket(timestamp.atZone(zone).toLocalDate(), today)) {
+    private val fullDateFormatter = timelineFullDateFormatter(locale)
+    private val defaultDayFormat = simplifiedChineseTimelinePattern(locale, SystemDateFormatField.DEFAULT)
+    private val fullDayFormat = simplifiedChineseTimelinePattern(locale, SystemDateFormatField.EXTENDED)
+
+    fun localDay(timestampSec: Long): LocalDate =
+        Instant.ofEpochSecond(timestampSec).atZone(zone).toLocalDate()
+
+    fun fullDate(day: LocalDate): String = day.format(fullDateFormatter)
+
+    fun classify(day: LocalDate, includeYear: Boolean = false): String {
+        reusableCal.timeInMillis = day.atStartOfDay(zone).toInstant().toEpochMilli()
+        return when (timelineDayBucket(day, today)) {
             TimelineDayBucket.TODAY -> stringToday
             TimelineDayBucket.YESTERDAY -> stringYesterday
             TimelineDayBucket.WEEKDAY -> DateFormat.format(weeklyFormat, reusableCal).toString()
-            TimelineDayBucket.DATE -> DateFormat.format(format, reusableCal).toString()
+            TimelineDayBucket.DATE -> DateFormat.format(
+                if (includeYear && format == defaultDayFormat) fullDayFormat ?: format else format,
+                reusableCal,
+            ).toString()
             TimelineDayBucket.EXTENDED_DATE -> DateFormat.format(extendedFormat, reusableCal).toString()
         }
     }

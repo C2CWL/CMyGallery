@@ -14,7 +14,8 @@ sealed class MediaItem<T: Media> {
     data class Header<T: Media> (
         override val key: String,
         val text: String,
-        val data: Set<Long>
+        val data: Set<Long>,
+        val fullDateText: String? = null,
     ) : MediaItem<T>()
 
     @Stable

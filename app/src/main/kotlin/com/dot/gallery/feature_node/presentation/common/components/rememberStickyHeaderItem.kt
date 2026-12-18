@@ -37,13 +37,14 @@ fun <T : Media> rememberStickyHeaderItem(
 
         val item = firstVisibleSmallHeaderKey?.let { key -> headers.firstOrNull { it.key == key } }
         return@rememberedDerivedState if (item != null) {
-            val newItem = item.text
-                .replace("Today", stringToday)
-                .replace("Yesterday", stringYesterday)
+            fun MediaItem.Header<T>.displayLabel(): String = listOfNotNull(
+                text.replace("Today", stringToday).replace("Yesterday", stringYesterday),
+                fullDateText,
+            ).joinToString("  ")
+
+            val newItem = item.displayLabel()
             val newIndex = (headers.indexOf(item) - 1).coerceAtLeast(0)
-            val previousHeader = headers[newIndex].text
-                .replace("Today", stringToday)
-                .replace("Yesterday", stringYesterday)
+            val previousHeader = headers[newIndex].displayLabel()
             val newHeader = if (firstItem != null && !firstItem.key.isHeaderKey) {
                 previousHeader
             } else {
