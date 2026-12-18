@@ -120,44 +120,44 @@ class MediaHandlerImpl @Inject constructor(
     ): MediaMutationResult = withLogScope("media-ops") {
         val (cloudMedia, localMedia) = mediaList.partition { it.isCloud }
 
-        if (cloudMedia.isNotEmpty()) {
-            withContext(Dispatchers.IO) {
-                cloudMedia.forEach { media ->
-                    val (providerName, remoteId, configId) = extractCloudInfo(media) ?: return@forEach
-                    val provider = getCloudProvider(providerName, configId) ?: return@forEach
-                    // Never hard-delete under a trash label: providers without a
-                    // real bin implement trashAsset as deleteAsset (#1279). Such
-                    // items must reach deleteMedia through the warned path.
-                    if (!remoteTrashPermitted(trash, provider.capabilities)) {
-                        printWarn(
-                            tag = "MediaHandler",
-                            message = "Skipping trash for provider without a bin",
-                            ctx = mapOf("provider" to providerName),
-                        )
-                        return@forEach
-                    }
-                    val outcome = if (trash) {
-                        provider.trashAsset(remoteId)
-                    } else {
-                        provider.restoreAsset(remoteId)
-                    }
-                    outcome.onFailure { e ->
-                        printError(
-                            tag = "MediaHandler",
-                            message = "Cloud ${if (trash) "trash" else "restore"} failed",
-                            throwable = e,
-                            ctx = mapOf("provider" to providerName),
-                        )
-                    }
+        val cloudUpdated = withContext(Dispatchers.IO) {
+            cloudMedia.map { media ->
+                val (providerName, remoteId, configId) = extractCloudInfo(media) ?: return@map false
+                if (cloudServerConfigDao.getById(configId)?.readOnlyMode != false) return@map false
+                val provider = getCloudProvider(providerName, configId) ?: return@map false
+                // Never hard-delete under a trash label: providers without a
+                // real bin implement trashAsset as deleteAsset (#1279). Such
+                // items must reach deleteMedia through the warned path.
+                if (!remoteTrashPermitted(trash, provider.capabilities)) {
+                    printWarn(
+                        tag = "MediaHandler",
+                        message = "Skipping trash for provider without a bin",
+                        ctx = mapOf("provider" to providerName),
+                    )
+                    return@map false
                 }
-            }
+                val outcome = if (trash) {
+                    provider.trashAsset(remoteId)
+                } else {
+                    provider.restoreAsset(remoteId)
+                }
+                outcome.onFailure { e ->
+                    printError(
+                        tag = "MediaHandler",
+                        message = "Cloud ${if (trash) "trash" else "restore"} failed",
+                        throwable = e,
+                        ctx = mapOf("provider" to providerName),
+                    )
+                }.isSuccess
+            }.all { it }
         }
 
-        if (localMedia.isNotEmpty()) {
+        val localResult = if (localMedia.isNotEmpty()) {
             repository.trashMedia(result, localMedia, trash)
         } else {
             MediaMutationResult.COMPLETED
         }
+        if (cloudUpdated) localResult else MediaMutationResult.FAILED
     }
 
     override suspend fun <T : Media> addMedia(vault: Vault, media: T) {
@@ -193,6 +193,7 @@ class MediaHandlerImpl @Inject constructor(
                     ?: return@map false
                 val providerType = runCatching { ProviderType.valueOf(providerName) }.getOrNull()
                     ?: return@map false
+                if (cloudServerConfigDao.getById(configId)?.readOnlyMode != false) return@map false
                 val provider = getCloudProvider(providerName, configId) ?: return@map false
                 provider.deleteAsset(remoteId).onFailure { e ->
                     printError(

@@ -77,10 +77,10 @@ class ImmichDtoMappingTest {
     }
 
     @Test
-    fun visibilityHiddenMapsToTrashed() {
+    fun visibilityHiddenDoesNotMapToTrashed() {
         val dto = ImmichAssetDto(id = "h", visibility = "HIDDEN")
         val entity = dto.toCloudMediaEntity(1L, "https://x")
-        assertTrue(entity.trashed)
+        assertFalse(entity.trashed)
     }
 
     @Test

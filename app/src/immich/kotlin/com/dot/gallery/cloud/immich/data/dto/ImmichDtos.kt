@@ -33,6 +33,11 @@ data class ImmichAssetDto(
     val checksum: String? = null,
     @SerializedName("resized") val resized: Boolean = true
 ) {
+    // Hidden motion-photo companion videos and Locked Folder entries are not library rows.
+    internal val isLibraryAsset: Boolean
+        get() = !visibility.equals("hidden", ignoreCase = true) &&
+            !visibility.equals("locked", ignoreCase = true)
+
     fun toCloudMediaEntity(serverConfigId: Long, baseUrl: String): CloudMediaEntity {
         val mimeType = originalMimeType ?: if (type == "VIDEO") "video/mp4" else "image/jpeg"
         val timestamp = parseIsoTimestamp(fileCreatedAt ?: localDateTime ?: "")
@@ -55,7 +60,7 @@ data class ImmichAssetDto(
             height = exifInfo?.exifImageHeight ?: 0,
             duration = duration,
             favorite = isFavorite,
-            trashed = isTrashed || visibility.equals("HIDDEN", ignoreCase = true),
+            trashed = isTrashed,
             archived = isArchived || visibility.equals("ARCHIVE", ignoreCase = true),
             syncState = SyncState.REMOTE_ONLY,
             contentHash = checksum,
