@@ -94,6 +94,10 @@ import javax.net.ssl.X509TrustManager
 private const val IMMICH_DELTA_PAGE_SIZE = 1000
 private const val IMMICH_RECONCILE_PAGE_SIZE = 1000
 private const val IMMICH_MAX_RECONCILE_PAGES = 500
+private val IMMICH_TRASH_SEARCH_FILTER = mapOf(
+    "withDeleted" to true,
+    "trashedAfter" to "1970-01-01T00:00:00.000Z"
+)
 // A single asset realistically lives in a handful of albums; more than this means
 // the server ignored the `assetId` filter and returned the full album list.
 private const val MAX_ALBUM_LOOKUP_CANDIDATES = 8
@@ -270,6 +274,31 @@ class ImmichProvider @Inject constructor(
     private fun requireConfigId(): Long = currentConfig?.id
         ?: throw IllegalStateException("ImmichProvider not configured. Call configure() first.")
 
+    private fun requireWritableTrashApi(): ImmichApiService {
+        check(currentConfig?.readOnlyMode == false) { "Immich account is not writable" }
+        return requireApi()
+    }
+
+    private suspend fun requireLibraryAssetForTrashMutation(remoteId: String): ImmichApiService {
+        val api = requireWritableTrashApi()
+        val configId = requireConfigId()
+        // Previously cached hidden assets may still be visible offline. Do not
+        // trust their cached trash flag (or issue a mutation if the server is unavailable).
+        val response = api.getAssetById(remoteId)
+        val asset = response.body()
+        check(response.isSuccessful && asset != null && asset.id == remoteId) {
+            "Unable to verify the Immich asset"
+        }
+        check(api === requireWritableTrashApi() && configId == requireConfigId()) {
+            "Immich account changed during asset verification"
+        }
+        if (!asset.isLibraryAsset) {
+            cloudMediaDao.deleteByRemoteIdsRaw(ProviderType.IMMICH, configId, listOf(remoteId))
+            error("Hidden or locked Immich assets cannot be changed from the library")
+        }
+        return api
+    }
+
     // === Auth ===
 
     private fun createIsolatedApiService(
@@ -398,6 +427,21 @@ class ImmichProvider @Inject constructor(
 
     // === Remote Assets ===
 
+    private suspend fun libraryEntities(
+        configId: Long,
+        assets: List<ImmichAssetDto>,
+        trashOnly: Boolean = false
+    ): List<CloudMediaEntity> {
+        val (library, excluded) = assets.partition { it.isLibraryAsset }
+        // Visibility changes are not remote deletions. Evict cache rows only;
+        // do not send them through the sync-deletion path or touch backups/files.
+        excluded.map { it.id }.filter { it.isNotBlank() }.distinct().chunked(900).forEach { ids ->
+            cloudMediaDao.deleteByRemoteIdsRaw(ProviderType.IMMICH, configId, ids)
+        }
+        return library.filter { !trashOnly || it.isTrashed }
+            .map { it.toCloudMediaEntity(configId, baseUrl) }
+    }
+
     override fun getRemoteAssets(page: Int, pageSize: Int): Flow<Resource<List<CloudMediaEntity>>> = flow {
         try {
             val configId = requireConfigId()
@@ -410,7 +454,7 @@ class ImmichProvider @Inject constructor(
             val response = requireApi().searchAssets(body)
             if (response.isSuccessful) {
                 val searchResponse = response.body()
-                val entities = searchResponse?.assets?.items?.map { it.toCloudMediaEntity(configId, baseUrl) } ?: emptyList()
+                val entities = libraryEntities(configId, searchResponse?.assets?.items.orEmpty())
                 cloudMediaDao.insertAll(entities)
                 emit(Resource.Success(entities))
             } else {
@@ -429,7 +473,7 @@ class ImmichProvider @Inject constructor(
             val body = mapOf<String, Any>("isFavorite" to true, "size" to 1000, "withExif" to true)
             val response = requireApi().searchAssets(body)
             if (response.isSuccessful) {
-                val entities = response.body()?.assets?.items?.map { it.toCloudMediaEntity(configId, baseUrl) } ?: emptyList()
+                val entities = libraryEntities(configId, response.body()?.assets?.items.orEmpty())
                 emit(Resource.Success(entities))
             } else {
                 emit(Resource.Error("Failed to fetch favorites: ${response.code()}"))
@@ -444,10 +488,10 @@ class ImmichProvider @Inject constructor(
     override fun getRemoteTrashed(): Flow<Resource<List<CloudMediaEntity>>> = flow {
         try {
             val configId = requireConfigId()
-            val body = mapOf<String, Any>("isTrashed" to true, "size" to 1000, "withExif" to true)
+            val body = IMMICH_TRASH_SEARCH_FILTER + mapOf<String, Any>("size" to 1000, "withExif" to true)
             val response = requireApi().searchAssets(body)
             if (response.isSuccessful) {
-                val entities = response.body()?.assets?.items?.map { it.toCloudMediaEntity(configId, baseUrl) } ?: emptyList()
+                val entities = libraryEntities(configId, response.body()?.assets?.items.orEmpty(), trashOnly = true)
                 cloudMediaDao.insertAll(entities)
                 emit(Resource.Success(entities))
             } else {
@@ -529,7 +573,7 @@ class ImmichProvider @Inject constructor(
                 } else {
                     emptyList()
                 }
-                emit(Resource.Success(assets.map { it.toCloudMediaEntity(configId, baseUrl) }))
+                emit(Resource.Success(assets.filter { it.isLibraryAsset }.map { it.toCloudMediaEntity(configId, baseUrl) }))
             } else {
                 emit(Resource.Error("Failed to fetch album media: ${response.code()}"))
             }
@@ -700,7 +744,8 @@ class ImmichProvider @Inject constructor(
 
     override suspend fun trashAsset(remoteId: String): Result<Unit> {
         return try {
-            val response = requireApi().deleteAssets(mapOf("ids" to listOf(remoteId), "force" to false))
+            val response = requireLibraryAssetForTrashMutation(remoteId)
+                .deleteAssets(mapOf("ids" to listOf(remoteId), "force" to false))
             if (response.isSuccessful) {
                 cloudMediaDao.updateTrashed(
                     remoteId,
@@ -712,6 +757,8 @@ class ImmichProvider @Inject constructor(
             } else {
                 Result.failure(Exception("Failed to trash asset: ${response.code()}"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -719,7 +766,7 @@ class ImmichProvider @Inject constructor(
 
     override suspend fun restoreAsset(remoteId: String): Result<Unit> {
         return try {
-            val response = requireApi().restoreAssets(mapOf("ids" to listOf(remoteId)))
+            val response = requireLibraryAssetForTrashMutation(remoteId).restoreAssets(mapOf("ids" to listOf(remoteId)))
             if (response.isSuccessful) {
                 cloudMediaDao.updateTrashed(
                     remoteId,
@@ -731,6 +778,8 @@ class ImmichProvider @Inject constructor(
             } else {
                 Result.failure(Exception("Failed to restore asset: ${response.code()}"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -738,13 +787,16 @@ class ImmichProvider @Inject constructor(
 
     override suspend fun deleteAsset(remoteId: String): Result<Unit> {
         return try {
-            val response = requireApi().deleteAssets(mapOf("ids" to listOf(remoteId), "force" to true))
+            val response = requireLibraryAssetForTrashMutation(remoteId)
+                .deleteAssets(mapOf("ids" to listOf(remoteId), "force" to true))
             if (response.isSuccessful) {
                 cloudMediaDao.delete(remoteId, ProviderType.IMMICH, requireConfigId())
                 Result.success(Unit)
             } else {
                 Result.failure(Exception("Failed to delete asset: ${response.code()}"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -757,7 +809,7 @@ class ImmichProvider @Inject constructor(
                 mapOf("originalFileName" to query, "page" to 1, "size" to 100, "withExif" to true)
             )
             if (response.isSuccessful) {
-                val items = response.body()?.assets?.items?.map { it.toCloudMediaEntity(configId, baseUrl) } ?: emptyList()
+                val items = response.body()?.assets?.items.orEmpty().filter { it.isLibraryAsset }.map { it.toCloudMediaEntity(configId, baseUrl) }
                 Result.success(items)
             } else {
                 Result.failure(Exception("Search failed: ${response.code()}"))
@@ -864,7 +916,7 @@ class ImmichProvider @Inject constructor(
                 val response = requireApi().searchAssets(body)
                 if (response.isSuccessful) {
                     val items = response.body()?.assets?.items ?: emptyList()
-                    allMedia.addAll(items.map { dto ->
+                    allMedia.addAll(items.filter { it.isLibraryAsset }.map { dto ->
                         dto.toCloudMediaEntity(configId, baseUrl).toUriMedia()
                     })
                     hasMore = items.size >= 200
@@ -929,6 +981,7 @@ class ImmichProvider @Inject constructor(
             val response = requireApi().smartSearch(dto)
             if (response.isSuccessful) {
                 val entities = response.body()?.assets?.items
+                    ?.filter { it.isLibraryAsset }
                     ?.map { it.toCloudMediaEntity(configId, baseUrl) }
                     ?.filter { it.remoteId != excludeRemoteId }
                     ?: emptyList()
@@ -1265,8 +1318,7 @@ class ImmichProvider @Inject constructor(
                 val body = deltaResponse.body()
                 return Result.success(
                     SyncDelta(
-                        items = body?.added.orEmpty()
-                            .map { it.toCloudMediaEntity(configId, baseUrl) },
+                        items = libraryEntities(configId, body?.added.orEmpty()),
                         deletedRemoteIds = body?.deleted.orEmpty()
                             .map { it.assetId }
                             .filter { it.isNotBlank() }
@@ -1279,6 +1331,7 @@ class ImmichProvider @Inject constructor(
             val searchResponse = api.searchAssets(
                 mapOf(
                     "updatedAfter" to isoTime,
+                    "withDeleted" to true,
                     "size" to IMMICH_DELTA_PAGE_SIZE,
                     "withExif" to true
                 )
@@ -1286,9 +1339,7 @@ class ImmichProvider @Inject constructor(
             if (!searchResponse.isSuccessful) {
                 return Result.failure(Exception("Failed to fetch changes: ${searchResponse.code()}"))
             }
-            val changed = searchResponse.body()?.assets?.items
-                ?.map { it.toCloudMediaEntity(configId, baseUrl) }
-                ?: emptyList()
+            val changed = libraryEntities(configId, searchResponse.body()?.assets?.items.orEmpty())
             if (!reconcileIndex) return Result.success(SyncDelta(items = changed))
 
             // Reconcile cadence: enumerate every remote id so the caller can prune rows
@@ -1316,7 +1367,7 @@ class ImmichProvider @Inject constructor(
         val views = listOf(
             emptyMap(),
             mapOf<String, Any>("visibility" to "archive"),
-            mapOf<String, Any>("isTrashed" to true)
+            IMMICH_TRASH_SEARCH_FILTER
         )
         for (view in views) {
             var page = 1
@@ -1398,9 +1449,7 @@ class ImmichProvider @Inject constructor(
             val body = mapOf<String, Any>("visibility" to "archive", "size" to 1000, "withExif" to true)
             val response = requireApi().searchAssets(body)
             if (response.isSuccessful) {
-                val entities = response.body()?.assets?.items
-                    ?.map { it.toCloudMediaEntity(configId, baseUrl) }
-                    ?: emptyList()
+                val entities = libraryEntities(configId, response.body()?.assets?.items.orEmpty())
                 emit(Resource.Success(entities))
             } else {
                 emit(Resource.Error("Failed to fetch archived: ${response.code()}"))
@@ -1417,13 +1466,19 @@ class ImmichProvider @Inject constructor(
     override suspend fun emptyTrash(): Result<Unit> {
         return try {
             val configId = requireConfigId()
-            val response = requireApi().emptyTrash()
+            val response = requireWritableTrashApi().emptyTrash()
             if (response.isSuccessful) {
-                cloudMediaDao.deleteByServerConfig(configId)
+                cloudMediaDao.getTrashedAsync().asSequence()
+                    .filter { it.serverConfigId == configId && it.providerType == ProviderType.IMMICH }
+                    .map { it.remoteId }.chunked(900).forEach { ids ->
+                        cloudMediaDao.deleteByRemoteIdsRaw(ProviderType.IMMICH, configId, ids)
+                    }
                 Result.success(Unit)
             } else {
                 Result.failure(Exception("Failed to empty trash: ${response.code()}"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -1431,12 +1486,14 @@ class ImmichProvider @Inject constructor(
 
     override suspend fun restoreAllTrash(): Result<Unit> {
         return try {
-            val response = requireApi().restoreAllTrash()
+            val response = requireWritableTrashApi().restoreAllTrash()
             if (response.isSuccessful) {
                 Result.success(Unit)
             } else {
                 Result.failure(Exception("Failed to restore all trash: ${response.code()}"))
             }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -1531,7 +1588,7 @@ class ImmichProvider @Inject constructor(
             val response = requireApi().getMemories()
             if (response.isSuccessful) {
                 val memories = response.body()?.map { dto ->
-                    val assetMedia = dto.assets.map { asset ->
+                    val assetMedia = dto.assets.filter { it.isLibraryAsset }.map { asset ->
                         asset.toCloudMediaEntity(configId, baseUrl).toUriMedia()
                     }
                     MemoryInfo(
