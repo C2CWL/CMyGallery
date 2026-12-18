@@ -139,7 +139,7 @@ fun <T : Media> GridPinchZoomScope.MediaGrid(
     onRetry: (() -> Unit)? = null,
     onMediaClick: @DisallowComposableCalls (media: T) -> Unit
 ) {
-    LaunchedEffect(gridState.isScrollInProgress) {
+    LaunchedEffect(gridState, isScrolling) {
         snapshotFlow {
             gridState.isScrollInProgress
         }.collectLatest {

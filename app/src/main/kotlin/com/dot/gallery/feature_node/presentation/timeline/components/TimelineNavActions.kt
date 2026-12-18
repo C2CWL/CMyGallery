@@ -41,7 +41,7 @@ import dev.chrisbanes.haze.blur.materials.HazeMaterials
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun TimelineNavActions() {
+fun TimelineNavActions(allowLiveBackdrop: Boolean = true) {
     val eventHandler = LocalEventHandler.current
     val tertiaryContainer = MaterialTheme.colorScheme.tertiaryFixed
     val onTertiaryContainer = MaterialTheme.colorScheme.onTertiaryFixed
@@ -51,28 +51,20 @@ fun TimelineNavActions() {
 
     val showFavoriteButton by rememberShowSearchBarFavoriteButton()
     if (showFavoriteButton && SdkCompat.supportsFavorites) {
-        val favoriteBackgroundModifier = remember(allowBlur) {
-            if (!allowBlur) {
-                Modifier.background(
-                    color = errorContainer,
-                    shape = RoundedCornerShape(100)
-                )
-            } else {
-                Modifier
-            }
+        val favoriteBackgroundModifier = if (allowBlur && allowLiveBackdrop) {
+            Modifier.hazeEffectScaled(
+                state = LocalHazeState.current,
+                style = HazeMaterials.regular(containerColor = errorContainer),
+                glassContainerColor = errorContainer,
+            )
+        } else {
+            Modifier.background(errorContainer)
         }
         IconButton(
             modifier = Modifier
                 .size(56.dp)
                 .clip(CircleShape)
-                .then(favoriteBackgroundModifier)
-                .hazeEffectScaled(
-                    state = LocalHazeState.current,
-                    style = HazeMaterials.regular(
-                        containerColor = errorContainer
-                    ),
-                    glassContainerColor = errorContainer
-                ),
+                .then(favoriteBackgroundModifier),
             onClick = { eventHandler.navigate(Screen.FavoriteScreen()) }
         ) {
             Icon(
@@ -87,29 +79,21 @@ fun TimelineNavActions() {
     val isPressed = settingsInteractionSource.collectIsPressedAsState()
     val cornerRadius by animateDpAsState(targetValue = if (isPressed.value) 32.dp else 16.dp, label = "cornerRadius")
 
-    val settingsBackgroundModifier = remember(allowBlur) {
-        if (!allowBlur) {
-            Modifier.background(
-                color = tertiaryContainer,
-                shape = RoundedCornerShape(cornerRadius)
-            )
-        } else {
-            Modifier
-        }
+    val settingsBackgroundModifier = if (allowBlur && allowLiveBackdrop) {
+        Modifier.hazeEffectScaled(
+            state = LocalHazeState.current,
+            style = HazeMaterials.regular(containerColor = tertiaryContainer),
+            glassContainerColor = tertiaryContainer,
+        )
+    } else {
+        Modifier.background(tertiaryContainer)
     }
 
     IconButton(
         modifier = Modifier
             .size(56.dp)
             .clip(RoundedCornerShape(cornerRadius))
-            .then(settingsBackgroundModifier)
-            .hazeEffectScaled(
-                state = LocalHazeState.current,
-                style = HazeMaterials.regular(
-                    containerColor = tertiaryContainer
-                ),
-                glassContainerColor = tertiaryContainer
-            ),
+            .then(settingsBackgroundModifier),
         interactionSource = settingsInteractionSource,
         onClick = { eventHandler.navigate(Screen.SettingsScreen()) }
     ) {

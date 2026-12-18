@@ -246,7 +246,7 @@ fun <T : Media> MosaicMediaGrid(
     onRetry: (() -> Unit)? = null,
     onMediaClick: @DisallowComposableCalls (media: T) -> Unit
 ) {
-    LaunchedEffect(gridState.isScrollInProgress) {
+    LaunchedEffect(gridState, isScrolling) {
         snapshotFlow { gridState.isScrollInProgress }.collectLatest {
             isScrolling.value = it
         }

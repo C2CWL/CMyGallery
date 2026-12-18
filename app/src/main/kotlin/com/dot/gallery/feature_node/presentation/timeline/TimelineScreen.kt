@@ -342,7 +342,9 @@ fun TimelineScreen(
                     isScrolling = isScrolling,
                     sharedTransitionScope = sharedTransitionScope,
                     animatedContentScope = animatedContentScope,
-                    menuItems = { TimelineNavActions() },
+                    // The moving grid is a live backdrop; keep the chrome solid until it settles.
+                    allowLiveBackdrop = !isScrolling.value,
+                    menuItems = { TimelineNavActions(allowLiveBackdrop = !isScrolling.value) },
                     searchBarTrailingIcon = if (showFilterButton) {
                         {
                             Box {
