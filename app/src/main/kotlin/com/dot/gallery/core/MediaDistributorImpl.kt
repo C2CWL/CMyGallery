@@ -75,6 +75,7 @@ import com.dot.gallery.feature_node.domain.util.removeBlacklisted
 import com.dot.gallery.feature_node.presentation.util.SystemDateFormatField
 import com.dot.gallery.feature_node.presentation.util.applyOptimisticMutations
 import com.dot.gallery.feature_node.presentation.util.mapMediaToItem
+import com.dot.gallery.feature_node.presentation.util.mapTrashMediaToState
 import com.dot.gallery.feature_node.presentation.util.mediaFlow
 import com.dot.gallery.feature_node.presentation.util.printError
 import com.dot.gallery.feature_node.presentation.util.printWarn
@@ -1354,7 +1355,7 @@ class MediaDistributorImpl @Inject constructor(
                     isLoading = false
                 )
             }
-            // Use custom sort for timeline/album media, default sort for favorites/trash
+            // Use custom sort for timeline/album media. Trash has its own fixed order below.
             val activeSort = when {
                 isMainTimeline -> timelineSort
                 target == null && albumId > 0 -> albumSort
@@ -1409,20 +1410,25 @@ class MediaDistributorImpl @Inject constructor(
                 cloudBackups = emptyMap()
             }
             val mapSpan = StartupTracer.begin("$tag.mapMediaToItem(${data.size} items)")
-            val state = mapMediaToItem(
-                data = sorter.sortMedia(data),
-                error = result.message ?: "",
-                albumId = albumId,
-                groupByMonth = settings.groupTimelineByMonth == true,
-                groupByYear = settings.groupTimelineByYear == true,
-                groupSimilarMedia = shouldGroupSimilar,
-                enabledGroupTypes = groupTypes,
-                cloudBackups = cloudBackups,
-                defaultDateFormat = defaultDateFormat,
-                extendedDateFormat = extendedDateFormat,
-                weeklyDateFormat = weeklyDateFormat,
-                dateSource = dateSource
-            ).copy(isPartial = (result as? Resource.Success)?.isPartial == true)
+            val mapped = if (isTrash) {
+                mapTrashMediaToState(data, result.message ?: "", cloudBackups)
+            } else {
+                mapMediaToItem(
+                    data = sorter.sortMedia(data),
+                    error = result.message ?: "",
+                    albumId = albumId,
+                    groupByMonth = settings.groupTimelineByMonth == true,
+                    groupByYear = settings.groupTimelineByYear == true,
+                    groupSimilarMedia = shouldGroupSimilar,
+                    enabledGroupTypes = groupTypes,
+                    cloudBackups = cloudBackups,
+                    defaultDateFormat = defaultDateFormat,
+                    extendedDateFormat = extendedDateFormat,
+                    weeklyDateFormat = weeklyDateFormat,
+                    dateSource = dateSource
+                )
+            }
+            val state = mapped.copy(isPartial = (result as? Resource.Success)?.isPartial == true)
             StartupTracer.end(mapSpan)
             StartupTracer.end(combineSpan)
             state
