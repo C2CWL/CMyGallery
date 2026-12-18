@@ -2,6 +2,7 @@ package com.dot.gallery.core.decoder
 
 import com.awxkee.jxlcoder.JxlCoder
 import com.dot.gallery.core.decoder.SketchJxlDecoder.Factory.Companion.JXL_MIMETYPE
+import com.dot.gallery.core.decoder.format.ImageFormatSniffer
 import com.github.panpf.sketch.ComponentRegistry
 import com.github.panpf.sketch.request.ImageData
 import com.github.panpf.sketch.decode.Decoder
@@ -28,8 +29,8 @@ class SketchJxlDecoder(
         override val sortWeight: Int = 0
 
         override fun create(requestContext: RequestContext, fetchResult: FetchResult): Decoder? {
-            val mimeType = requestContext.request.extras?.get("realMimeType") as String? ?: return null
-            return if (mimeType.contains(JXL_MIMETYPE)) {
+            val mimeType = requestContext.request.extras?.get("realMimeType") as? String
+            return if (accepts(mimeType, fetchResult.headerBytes)) {
                 SketchJxlDecoder(requestContext, fetchResult.dataSource)
             } else {
                 null
@@ -49,6 +50,10 @@ class SketchJxlDecoder(
 
         companion object {
             const val JXL_MIMETYPE = "image/jxl"
+
+            // A network volume can provide a JPEG preview of an original labelled as JXL.
+            internal fun accepts(realMimeType: String?, header: ByteArray): Boolean =
+                realMimeType?.contains(JXL_MIMETYPE) == true && ImageFormatSniffer.isJxl(header)
         }
 
     }
