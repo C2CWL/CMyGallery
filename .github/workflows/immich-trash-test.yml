@@ -32,9 +32,10 @@ jobs:
         shell: bash
         run: |
           image='system-images;android-34;google_apis;x86_64'
-          sdkmanager --install 'platform-tools' emulator "$image"
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install 'platform-tools' emulator "$image"
+          export PATH="$ANDROID_HOME/platform-tools:$PATH"
           sudo chmod a+rw /dev/kvm
-          printf 'no\n' | avdmanager create avd --name immich-ci --package "$image" --force
+          printf 'no\n' | "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name immich-ci --package "$image" --force
           "$ANDROID_HOME/emulator/emulator" -avd immich-ci -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect -no-snapshot >/tmp/immich-emulator.log 2>&1 &
           trap 'adb emu kill || true; cat /tmp/immich-emulator.log' EXIT
           timeout 240s adb wait-for-device
