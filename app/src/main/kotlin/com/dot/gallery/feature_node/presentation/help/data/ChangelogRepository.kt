@@ -8,18 +8,18 @@ package com.dot.gallery.feature_node.presentation.help.data
 import android.content.Context
 
 /**
- * Loads the changelog from English-only markdown files bundled under
+ * Loads CMyGallery's changelog from Simplified Chinese markdown files under
  * `assets/changelog/<versionCode>.md`. The file name (its integer version code)
  * defines ordering; a small YAML-ish front-matter block carries the display
  * version, date and optional linked tip ids:
  *
  * ```
  * ---
- * version: 5.1.0
- * date: 2026-07-13
+ * version: 0.3
+ * date: 2026-12-18
  * tips: tip_a, tip_b
  * ---
- * ## What's new in 5.1.0
+ * ## 浏览与相册
  * ...markdown body...
  * ```
  *
