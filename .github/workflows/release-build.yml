@@ -59,7 +59,7 @@ jobs:
 
       - name: Verify JPEG XL decoder selection
         if: github.event_name == 'pull_request' && steps.release-scope.outputs.release-only != 'true'
-        run: ./gradlew :app:testArm64-v8aNoMLReleaseUnitTest --tests '*SketchJxlAcceptTest' --no-daemon --stacktrace
+        run: ./gradlew :app:testArm64-v8aNoMLDebugUnitTest --tests '*SketchJxlAcceptTest' --no-daemon --stacktrace
 
       - name: Rename unsigned APK
         if: steps.release-scope.outputs.release-only != 'true'
