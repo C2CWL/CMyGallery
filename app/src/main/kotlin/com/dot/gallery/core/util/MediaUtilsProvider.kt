@@ -93,7 +93,7 @@ val GlideMediaImageRenderer = object : MediaImageRenderer {
     ) {
         val allowGifAnimation by Settings.Misc.rememberAllowGifAnimation()
         // Phase 3 (#1076): scroll-aware tier. Completed refined loads never downgrade during motion.
-        val isMoving = LocalThumbnailMotion.current?.value == true
+        val motionState = LocalThumbnailMotion.current
         val signatureStr = signature?.toString() ?: ""
         val thumbnailKey = remember(model, signatureStr) {
             RefinedThumbnailKey(model = model, signature = signatureStr)
@@ -107,16 +107,21 @@ val GlideMediaImageRenderer = object : MediaImageRenderer {
                 hasLoadedRefined.value = true
             }
         }
-        val useMotionThumbnail = shouldUseMotionThumbnail(isMoving, hasLoadedRefined.value)
-        // Animated formats stay static during motion; they may animate only once the list is idle.
-        val isGif = allowGifAnimation && !isMoving && signatureStr.contains(".gif", ignoreCase = true)
-        val isAnimatable = allowGifAnimation && !isMoving && (
+        val gif = remember(signatureStr) { signatureStr.contains(".gif", ignoreCase = true) }
+        val animatedImage = remember(signatureStr) {
             signatureStr.contains(".avif", ignoreCase = true) ||
-            signatureStr.contains(".apng", ignoreCase = true)
-        )
-        // Heavy software codecs (no hardware decode) are expensive to decode. The idle refined pass
-        // skips the extra thumbnail sub-request for them so they decode once, not twice.
-        val isHeavyCodec = HEAVY_CODEC_EXTENSIONS.any { signatureStr.contains(it, ignoreCase = true) }
+                signatureStr.contains(".apng", ignoreCase = true)
+        }
+        // Refined static cells don't need to observe scroll start/stop anymore.
+        val canPlay = allowGifAnimation && (gif || animatedImage)
+        val loaded = hasLoadedRefined.value
+        val isMoving = (!loaded || canPlay) && motionState?.value == true
+        val useMotionThumbnail = shouldUseMotionThumbnail(isMoving, loaded)
+        val isGif = canPlay && !isMoving && gif
+        val isAnimatable = canPlay && !isMoving && animatedImage
+        val isHeavyCodec = remember(signatureStr) {
+            HEAVY_CODEC_EXTENSIONS.any { signatureStr.contains(it, ignoreCase = true) }
+        }
         val tier = if (useMotionThumbnail) "MOTION" else "REFINED"
         GlideImage(
             modifier = modifier,
