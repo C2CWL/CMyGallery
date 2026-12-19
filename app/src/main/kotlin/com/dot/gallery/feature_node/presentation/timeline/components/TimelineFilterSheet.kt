@@ -249,8 +249,8 @@ fun TimelineFilterSheet(
                         contentColor = MaterialTheme.colorScheme.onSurface,
                         text = stringResource(R.string.filter_reset),
                         onClick = {
-                            filter = TimelineFilter()
-                            sort = LastSort(OrderType.Descending, FilterKind.DATE)
+                            onApply(TimelineFilter(), LastSort(OrderType.Descending, FilterKind.DATE))
+                            scope.launch { sheetState.hide() }
                         }
                     )
                     SetupButton(
