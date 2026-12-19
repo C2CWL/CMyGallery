@@ -8,9 +8,20 @@ package com.dot.gallery.feature_node.presentation.timeline
 import com.dot.gallery.feature_node.domain.model.MediaTypeFilter
 import com.dot.gallery.feature_node.domain.model.TimelineFilter
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class TimelineFilterTest {
+    @Test
+    fun activeIndicatorDependsOnActualFilterCriteria() {
+        assertFalse(TimelineFilter().isActive)
+        assertTrue(TimelineFilter(mediaType = MediaTypeFilter.PHOTOS).isActive)
+        assertTrue(TimelineFilter(favoritesOnly = true).isActive)
+        assertTrue(TimelineFilter(selectedYears = setOf(2026)).isActive)
+        assertTrue(TimelineFilter(selectedAlbumIds = setOf(9L)).isActive)
+    }
+
     @Test
     fun mergedAlbumSelectionExpandsToSourceAlbumIds() {
         assertEquals(

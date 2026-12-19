@@ -93,7 +93,6 @@ import com.dot.gallery.core.Settings.Misc.rememberTimelineLayoutType
 import com.dot.gallery.core.Settings.Misc.rememberTimelineSort
 import com.dot.gallery.core.navigate
 import com.dot.gallery.core.presentation.components.EmptyMedia
-import com.dot.gallery.core.presentation.components.FilterKind
 import com.dot.gallery.core.presentation.components.SelectionSheet
 import com.dot.gallery.core.startup.LocalStartupWorkGate
 import com.dot.gallery.core.startup.StartupContentEffect
@@ -109,7 +108,6 @@ import com.dot.gallery.feature_node.domain.model.TimelineFilter
 import com.dot.gallery.feature_node.domain.model.isHeaderKey
 import com.dot.gallery.feature_node.domain.model.timestampFor
 import com.dot.gallery.feature_node.domain.model.isIgnoredKey
-import com.dot.gallery.feature_node.domain.util.OrderType
 import com.dot.gallery.feature_node.domain.util.isFavorite
 import com.dot.gallery.feature_node.domain.util.isImage
 import com.dot.gallery.feature_node.domain.util.isVideo
@@ -359,9 +357,8 @@ fun TimelineScreen(
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                if (timelineFilter.isActive || timelineSort.kind != FilterKind.DATE ||
-                                    timelineSort.orderType != OrderType.Descending
-                                ) {
+                                // Sorting changes order, not which photos are shown.
+                                if (timelineFilter.isActive) {
                                     Badge(
                                         modifier = Modifier
                                             .align(Alignment.TopEnd)
