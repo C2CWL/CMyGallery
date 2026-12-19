@@ -1,13 +1,9 @@
 package com.dot.gallery.feature_node.presentation.mediaview.components
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.snap
-import androidx.compose.animation.core.spring
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.RestoreFromTrash
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -72,6 +68,7 @@ fun <T : Media> MediaViewQuickBottomBar(
     deleteMedia: ((Vault, T, () -> Unit) -> Unit)?,
     restoreMedia: ((Vault, T, () -> Unit) -> Unit)?,
     currentVault: Vault?,
+    actionTint: Color,
     isImageDark: Boolean = false,
     autoContrast: Boolean = false,
     // Visual-search slot: non-null target when the feature is enabled, resolved, and placed here.
@@ -92,21 +89,11 @@ fun <T : Media> MediaViewQuickBottomBar(
         if (autoContrast) !isImageDark
         else !visualPolicy.usesDarkBackground(isDarkTheme) && !isVideo
     }
-    val contentColor by animateColorAsState(
-        targetValue = when {
-            autoContrast -> if (isImageDark) Color.White else Color.Black
-            followTheme -> MaterialTheme.colorScheme.onSurface
-            else -> Color.White
-        },
-        // "Animate media items" off — chrome colour shifts snap.
-        animationSpec = if (visualPolicy.animationsEnabled) spring() else snap(),
-        label = "BottomBarContentColor"
-    )
     val eventHandler = LocalEventHandler.current
     LaunchedEffect(followTheme) {
         eventHandler.setFollowTheme(followTheme)
     }
-    CompositionLocalProvider(LocalContentColor provides contentColor) {
+    CompositionLocalProvider(LocalContentColor provides actionTint) {
     if (currentMedia != null) {
         val isPrivateFolder = currentMedia.albumID == PrivateFolderViewModel.PRIVATE_FOLDER_ALBUM_ID
         val providerSupportsFavorite = currentMedia.isCloud &&
@@ -143,7 +130,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                     currentMedia = currentMedia,
                     imageVector = Icons.Outlined.RestoreFromTrash,
                     title = stringResource(id = R.string.trash_restore),
-                    followTheme = followTheme,
+                    followTheme = true,
                     enabled = enabled
                 ) {
                     scope.launch { restoreSheetState.show() }
@@ -152,6 +139,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                     currentMedia = currentMedia,
                     imageVector = Icons.Outlined.DeleteOutline,
                     title = stringResource(id = R.string.action_delete_permanently),
+                    followTheme = true,
                     enabled = enabled
                 ) {
                     scope.launch { deleteSheetState.show() }
@@ -204,7 +192,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                 ShareButton(
                     media = currentMedia,
                     enabled = enabled,
-                    followTheme = followTheme,
+                    followTheme = true,
                     currentVault = currentVault
                 )
             }
@@ -212,7 +200,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                 VisualSearchButton(
                     media = currentMedia,
                     enabled = enabled,
-                    followTheme = followTheme,
+                    followTheme = true,
                     icon = visualSearchTarget.icon,
                     tintIcon = visualSearchTarget.tintIcon,
                     title = visualSearchTitle,
@@ -223,7 +211,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                 CopyToClipboardButton(
                     media = currentMedia,
                     enabled = enabled,
-                    followTheme = followTheme,
+                    followTheme = true,
                     currentVault = currentVault
                 )
             }
@@ -233,14 +221,14 @@ fun <T : Media> MediaViewQuickBottomBar(
                 FavoriteButton(
                     media = currentMedia,
                     enabled = enabled,
-                    followTheme = followTheme
+                    followTheme = true
                 )
             }
             if (currentMedia.readUriOnly && capabilities.openExternally) {
                 OpenAsButton(
                     media = currentMedia,
                     enabled = enabled,
-                    followTheme = followTheme
+                    followTheme = true
                 )
             }
             // Restore
@@ -249,7 +237,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                     media = currentMedia,
                     currentVault = currentVault,
                     restoreMedia = restoreMedia,
-                    followTheme = followTheme
+                    followTheme = true
                 )
             }
             // Download (cloud only)
@@ -257,7 +245,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                 DownloadButton(
                     media = currentMedia,
                     enabled = enabled,
-                    followTheme = followTheme
+                    followTheme = true
                 )
             }
             // Rename
@@ -265,7 +253,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                 RenameButton(
                     media = currentMedia,
                     enabled = enabled,
-                    followTheme = followTheme
+                    followTheme = true
                 )
             }
             // Edit
@@ -273,7 +261,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                 EditButton(
                     media = currentMedia,
                     enabled = enabled,
-                    followTheme = followTheme
+                    followTheme = true
                 )
             }
             // Trash Component
@@ -285,7 +273,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                     PrivateFolderDeleteButton(
                         media = currentMedia,
                         enabled = enabled,
-                        followTheme = followTheme,
+                        followTheme = true,
                         onDeleted = onTrashConfirmed
                     )
                 } else {
@@ -294,7 +282,7 @@ fun <T : Media> MediaViewQuickBottomBar(
                         enabled = enabled,
                         deleteMedia = deleteMedia,
                         currentVault = currentVault,
-                        followTheme = followTheme,
+                        followTheme = true,
                         cloudSupportsTrash = currentMedia.isCloud &&
                             cloudSelectionViewModel.supportsTrash(listOf(currentMedia)),
                         onTrashConfirmed = onTrashConfirmed
