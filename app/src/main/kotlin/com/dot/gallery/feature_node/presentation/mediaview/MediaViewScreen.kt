@@ -2929,30 +2929,11 @@ fun <T : Media> MediaViewScreen(
                                 enter = contentEnter,
                                 exit = contentExit
                             ) {
-                                val bottomBarFollowTheme = if (autoContrast) {
-                                    !isBottomDark
-                                } else {
-                                    !allowBlur
-                                }
-                                val surfaceContainer by animateColorAsState(
-                                    targetValue = when {
-                                        autoContrast && !isBottomDark -> Color.White.copy(0.5f)
-                                        autoContrast -> Color.Black.copy(0.5f)
-                                        bottomBarFollowTheme -> MaterialTheme.colorScheme.surfaceContainer.copy(
-                                            if (isDarkTheme) 0.5f else 0.8f
-                                        )
-
-                                        else -> Color.Black.copy(0.5f)
-                                    },
-                                    animationSpec = if (sharedElementsEnabled) spring() else snap(),
-                                    label = "BottomBarSurfaceContainer"
-                                )
-                                val backgroundModifier = if (!allowBlur) {
-                                    Modifier.background(
-                                        color = surfaceContainer,
-                                        shape = RoundedCornerShape(100)
-                                    )
-                                } else Modifier
+                                val lightCapsule = if (autoContrast) !isBottomDark else !allowBlur && !isDarkTheme
+                                // Keep the fill and icon tint paired. A real contrast layer over
+                                // the haze prevents bright screenshots from washing out the glyphs.
+                                val capsuleFill = if (lightCapsule) Color(0xFFF3F3F6) else Color(0xFF1C1D21)
+                                val actionTint = if (lightCapsule) Color(0xFF1C1D21) else Color.White
                                 Box(
                                     modifier = Modifier
                                         .graphicsLayer {
@@ -2979,13 +2960,18 @@ fun <T : Media> MediaViewScreen(
                                             modifier = Modifier
                                                 .matchParentSize()
                                                 .clip(capsuleShape)
-                                                .then(backgroundModifier)
                                                 .hazeEffectScaled(
                                                     state = LocalHazeState.current,
                                                     style = HazeMaterials.ultraThin(
-                                                        containerColor = surfaceContainer
+                                                        containerColor = capsuleFill
                                                     )
                                                 )
+                                        )
+                                        Box(
+                                            modifier = Modifier.matchParentSize().background(
+                                                color = capsuleFill.copy(alpha = if (allowBlur) 0.90f else 1f),
+                                                shape = capsuleShape,
+                                            )
                                         )
                                         Row(
                                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp),
@@ -3006,6 +2992,7 @@ fun <T : Media> MediaViewScreen(
                                                 currentVault = currentVault,
                                                 isImageDark = isBottomDark,
                                                 autoContrast = autoContrast,
+                                                actionTint = actionTint,
                                                 visualSearchTarget = if (
                                                     visualSearchAvailable &&
                                                     visualSearchPosition == Settings.Misc.VISUAL_SEARCH_POSITION_BOTTOM
