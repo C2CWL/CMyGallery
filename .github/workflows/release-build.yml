@@ -62,7 +62,7 @@ jobs:
 
       - name: Verify JPEG XL, trash ordering and timeline filters
         if: github.event_name == 'pull_request' && steps.release-scope.outputs.release-only != 'true'
-        run: ./gradlew :app:testArm64-v8aNoMLDebugUnitTest --tests '*SketchJxlAcceptTest' --tests '*TrashMediaStateTest' --tests '*TimelineFilterTest' --no-daemon --stacktrace
+        run: ./gradlew :app:testArm64-v8aNoMLDebugUnitTest --tests '*SketchJxlAcceptTest' --tests '*TrashMediaStateTest' --tests '*TimelineFilterTest' --tests '*VaultRestoreSpaceTest' --no-daemon --stacktrace
 
       - name: Rename unsigned APK
         if: steps.release-scope.outputs.release-only != 'true'

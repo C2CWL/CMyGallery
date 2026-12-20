@@ -22,6 +22,7 @@ import com.dot.gallery.core.logging.withLogScope
 import com.dot.gallery.core.util.ProgressThrottler
 import com.dot.gallery.feature_node.domain.model.Vault
 import com.dot.gallery.feature_node.domain.repository.MediaRepository
+import com.dot.gallery.feature_node.domain.repository.VaultRestoreResult
 import com.dot.gallery.feature_node.domain.util.getUri
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -47,6 +48,7 @@ class VaultOperationWorker @AssistedInject constructor(
 
     override suspend fun doWork(): Result = withLogScope("worker.vault-op") { withContext(Dispatchers.IO) {
         val op = inputData.getString(KEY_OPERATION) ?: return@withContext Result.failure()
+        val restoreIds = inputData.getLongArray(KEY_RESTORE_IDS)?.toSet()
         val mediaJson = inputData.getString(KEY_MEDIA_URIS) ?: return@withContext Result.failure()
         val inputUris = Json.decodeFromString<List<String>>(mediaJson).map { it.toUri() }
         val requestDelete = inputData.getBoolean(KEY_DELETE_ORIGINALS, false)
@@ -69,7 +71,7 @@ class VaultOperationWorker @AssistedInject constructor(
             } catch (_: Throwable) {}
             com.dot.gallery.feature_node.presentation.util.printDebug("VaultOperationWorker skipped $skipped missing URIs")
         }
-        if (mediaUris.isEmpty()) {
+        if (mediaUris.isEmpty() && (op != OP_DECRYPT || restoreIds.isNullOrEmpty())) {
             // Nothing to do; treat as success to avoid retry loops due to deleted items.
             return@withContext Result.success()
         }
@@ -117,25 +119,29 @@ class VaultOperationWorker @AssistedInject constructor(
                     ?: return@withContext Result.failure()
 
                 val mediaList = allVaultMedia.filter { media ->
-                    mediaUris.contains(media.uri)
+                    restoreIds?.contains(media.id) ?: mediaUris.contains(media.uri)
                 }
 
                 val total = mediaList.size.coerceAtLeast(1)
                 if (mediaList.isEmpty()) return@withContext Result.success()
-                mediaList.forEachIndexed { index, media ->
-                    if (!currentCoroutineContext().isActive || isStopped) return@withContext Result.success()
-                    val ok = try {
-                        repository.restoreMedia(vault, media)
-                    } catch (e: Throwable) {
-                        com.dot.gallery.feature_node.presentation.util.printError(
-                            "worker.vault-op", "restore failed for media ${media.id}", e
-                        )
-                        false
+                var outOfStorage = false
+                for ((index, media) in mediaList.withIndex()) {
+                    if (!currentCoroutineContext().isActive || isStopped) return@withContext Result.failure()
+                    when (repository.restoreMedia(vault, media)) {
+                        VaultRestoreResult.RESTORED -> processed += media.uri
+                        VaultRestoreResult.FAILED -> failedCount++
+                        VaultRestoreResult.OUT_OF_STORAGE -> {
+                            outOfStorage = true
+                            break
+                        }
                     }
-                    if (ok) processed += media.getUri() else failedCount++
                     updateProgress(completed = index + 1, total = total, operation = op)
                 }
-                if (processed.isEmpty() && failedCount > 0) Result.failure() else Result.success()
+                return@withContext Result.success(workDataOf(
+                    KEY_SUCCEEDED_COUNT to processed.size,
+                    KEY_FAILED_COUNT to failedCount,
+                    KEY_OUT_OF_STORAGE to outOfStorage
+                ))
             }
 
             OP_MIGRATE -> {
@@ -239,6 +245,8 @@ class VaultOperationWorker @AssistedInject constructor(
         const val KEY_DELETE_ORIGINALS = "deleteOriginals"
         const val KEY_LEFTOVER_URIS = "leftoverUris"
         const val KEY_SUCCEEDED_COUNT = "succeededCount"
+        const val KEY_RESTORE_IDS = "restoreIds"
+        const val KEY_OUT_OF_STORAGE = "outOfStorage"
         const val KEY_FAILED_COUNT = "failedCount"
         const val OP_ENCRYPT = "encrypt"
         const val OP_DECRYPT = "decrypt"
@@ -278,12 +286,14 @@ fun WorkManager.enqueueVaultOperationWithId(
     media: List<Uri>,
     vault: Vault?,
     uniqueKey: String = UUID.randomUUID().toString(),
-    deleteOriginals: Boolean = false
+    deleteOriginals: Boolean = false,
+    restoreIds: LongArray? = null
 ): UUID {
     val pairs = mutableListOf<Pair<String, Any>>(
         VaultOperationWorker.KEY_OPERATION to operation,
         VaultOperationWorker.KEY_MEDIA_URIS to Json.encodeToString(media.map { it.toString() })
     )
+    if (restoreIds != null) pairs += VaultOperationWorker.KEY_RESTORE_IDS to restoreIds
     if (vault != null) {
         pairs += VaultOperationWorker.KEY_VAULT to Json.encodeToString(vault)
     }

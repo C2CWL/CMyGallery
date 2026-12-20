@@ -794,6 +794,8 @@
     <string name="vault_confirm_pattern">确认图案</string>
     <string name="vault_pin_too_short">PIN 至少为 6 位数</string>
     <string name="vault_pattern_too_short">图案必须连接至少 4 个点</string>
+    <string name="vault_restore_summary">已还原 %1$d 项，未还原 %2$d 项</string>
+    <string name="vault_restore_space">存储空间不足，已停止。已还原 %1$d 项，未还原 %2$d 项</string>
     <string name="vault_restored_to">%1$d 项还原到 %2$s</string>
     <string name="vault_create_first">目前还没有保险库。创建以隐藏您的媒体文件。</string>
     <string name="vault_create_vault">创建保险库</string>
