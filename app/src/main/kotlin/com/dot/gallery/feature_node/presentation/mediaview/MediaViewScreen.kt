@@ -100,6 +100,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -1049,11 +1050,12 @@ fun <T : Media> MediaViewScreen(
             dismissViewer()
         }
         val viewerInteractive = !overlayMode || !viewerDismissState.isActive
-        val dismissAlpha = if (overlayMode) viewerDismissState.chromeAlpha else 1f
+        // Read frame-by-frame values only in placement, drawing and layer updates.
+        val dismissAlpha = { if (overlayMode) viewerDismissState.chromeAlpha else 1f }
         // The pinned blurred backdrop dissolves quickly under the dragging card — faster than
         // the scrim/chrome fade — so the reveal behind the dropped card is the timeline, not a
         // lingering blur veil.
-        val backdropAlpha = if (overlayMode) viewerDismissState.backdropAlpha else 1f
+        val backdropAlpha = { if (overlayMode) viewerDismissState.backdropAlpha else 1f }
         val navigationChromeVisible = !animatedContentScope.transition.isRunning
         val showViewerChrome = showUI && navigationChromeVisible
 
@@ -1807,14 +1809,18 @@ fun <T : Media> MediaViewScreen(
             // fast re-tap on the grid underneath. Media owned by a return flight is left out
             // — the root flight layer draws it.
             SideEffect {
-                dismissBridge?.exitVisual = ViewerExitVisual(
-                    scrim = backgroundColor.copy(alpha = dismissAlpha),
-                    media = currentMedia?.takeUnless {
-                        viewerDismissState.isDismissedVisualHidden(
-                            MediaSharedElementKey.MediaKey(it.id)
-                        )
-                    },
-                )
+                // Sample visibility and alpha at handoff, even if the final frame never recomposes.
+                val media = currentMedia
+                dismissBridge?.exitVisual = {
+                    ViewerExitVisual(
+                        scrim = backgroundColor.copy(alpha = dismissAlpha()),
+                        media = media?.takeUnless {
+                            viewerDismissState.isDismissedVisualHidden(
+                                MediaSharedElementKey.MediaKey(it.id)
+                            )
+                        },
+                    )
+                }
             }
             val dismissGestureEnabled = overlayMode &&
                     !isLocked &&
@@ -1829,7 +1835,7 @@ fun <T : Media> MediaViewScreen(
                     .fillMaxSize()
                     // The scrim is this box's own background — pinned to the screen while it fades
                     // with gesture progress (the media slides away on an inner offset).
-                    .background(backgroundColor.copy(alpha = dismissAlpha))
+                    .drawBehind { drawRect(backgroundColor.copy(alpha = dismissAlpha())) }
                     .onSizeChanged { viewerDismissState.updateSize(it) }
                     // The dismiss gesture lives on the outermost viewer box, which is never
                     // transformed: the drag offset lands on an inner "card" (the shared-element
@@ -2197,12 +2203,12 @@ fun <T : Media> MediaViewScreen(
                                             dismissViewer()
                                         }
                                     },
-                                    offset = if (overlayMode) {
-                                        // Overlay mode drives the drag offset through the state's
-                                        // tracked value (the outer box's pointerInput writes it).
-                                        IntOffset(0, viewerDismissState.offsetY.roundToInt())
-                                    } else {
-                                        offset
+                                    offset = {
+                                        if (overlayMode) {
+                                            IntOffset(0, viewerDismissState.offsetY.roundToInt())
+                                        } else {
+                                            offset
+                                        }
                                     },
                                     isPanorama = mediaMetadata?.isPanorama == true,
                                     isPhotosphere = mediaMetadata?.isPhotosphere == true,
@@ -2591,7 +2597,7 @@ fun <T : Media> MediaViewScreen(
                 Box(
                     modifier = Modifier
                         .zIndex(1f)
-                        .graphicsLayer { alpha = dismissAlpha }
+                        .graphicsLayer { alpha = dismissAlpha() }
                         .then(
                             if (viewerInteractive) Modifier
                             else Modifier.clearAndSetSemantics { }
@@ -2907,7 +2913,7 @@ fun <T : Media> MediaViewScreen(
                         enabled = viewerInteractive && showViewerChrome && target != TARGET_TRASH && showInfo,
                         modifier = Modifier
                             .graphicsLayer {
-                                alpha = bottomSheetAlpha * dismissAlpha
+                                alpha = bottomSheetAlpha * dismissAlpha()
                                 // Auto compositing promotes alpha < 1 into an offscreen buffer.
                                 // Haze keeps that buffer's clipped capture after the fade returns
                                 // to 1, which chops the quick-action capsule. Modulate the alpha

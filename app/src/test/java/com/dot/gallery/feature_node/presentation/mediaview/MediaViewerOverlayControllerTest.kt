@@ -60,6 +60,15 @@ class MediaViewerOverlayControllerTest {
     }
 
     @Test
+    fun backSettleTracksRemainingDistanceWithoutHoldingAtDestination() {
+        assertEquals(0, viewerSettleDuration(0f))
+        assertTrue(viewerSettleDuration(0.01f) > 0)
+        assertTrue(viewerSettleDuration(0.1f) < viewerSettleDuration(0.5f))
+        assertTrue(viewerSettleDuration(0.5f) < viewerSettleDuration(1f))
+        assertEquals(viewerSettleDuration(1f), viewerSettleDuration(1.1f))
+    }
+
+    @Test
     fun dismissProgressClampsAndCommitsAtTwelvePercent() {
         assertEquals(0f, viewerDismissProgress(-1f, height = 1_000), 0f)
         assertEquals(0.5f, viewerDismissProgress(175f, height = 1_000), 0.001f)

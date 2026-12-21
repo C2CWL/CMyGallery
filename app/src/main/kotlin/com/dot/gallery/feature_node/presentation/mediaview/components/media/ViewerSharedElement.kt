@@ -104,7 +104,7 @@ internal fun ViewerDismissFlightLayer(bridge: ViewerDismissBridge) {
  */
 @Composable
 internal fun ViewerDismissExitVisual(bridge: ViewerDismissBridge) {
-    val visual: ViewerExitVisual = bridge.exitVisual ?: return
+    val visual: ViewerExitVisual = bridge.exitVisual?.invoke() ?: return
     Box(Modifier.fillMaxSize()) {
         Box(Modifier.fillMaxSize().background(visual.scrim))
         if (bridge.flight == null) {

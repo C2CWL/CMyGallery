@@ -60,9 +60,9 @@ jobs:
         if: steps.release-scope.outputs.release-only != 'true'
         run: ./gradlew :app:assembleArm64-v8aNoMLRelease --no-daemon --stacktrace
 
-      - name: Verify JPEG XL, trash ordering and timeline filters
+      - name: Verify JPEG XL, trash, timeline, vault and viewer behavior
         if: github.event_name == 'pull_request' && steps.release-scope.outputs.release-only != 'true'
-        run: ./gradlew :app:testArm64-v8aNoMLDebugUnitTest --tests '*SketchJxlAcceptTest' --tests '*TrashMediaStateTest' --tests '*TimelineFilterTest' --tests '*VaultRestoreSpaceTest' --no-daemon --stacktrace
+        run: ./gradlew :app:testArm64-v8aNoMLDebugUnitTest --tests '*SketchJxlAcceptTest' --tests '*TrashMediaStateTest' --tests '*TimelineFilterTest' --tests '*VaultRestoreSpaceTest' --tests '*MediaViewerOverlayControllerTest' --no-daemon --stacktrace
 
       - name: Rename unsigned APK
         if: steps.release-scope.outputs.release-only != 'true'
