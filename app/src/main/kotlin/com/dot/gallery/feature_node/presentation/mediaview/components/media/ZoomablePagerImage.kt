@@ -229,7 +229,7 @@ fun <T : Media> BlurredMediaBackground(
     uiEnabled: Boolean,
     // Gesture-driven fade for the dismiss drag — applied instantly (no tween) so the
     // backdrop dissolves as the card drops. Multiplies the internal animated alpha.
-    gestureAlpha: Float = 1f,
+    gestureAlpha: () -> Float = { 1f },
 ) {
     ProvideBatteryStatus {
         val allowBlur = LocalMediaViewerVisualPolicy.current.allowBlur
@@ -267,7 +267,7 @@ fun <T : Media> BlurredMediaBackground(
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {
-                        alpha = blurAlpha * gestureAlpha
+                        alpha = blurAlpha * gestureAlpha()
                     }
                     .blur(100.dp),
                 contentDescription = null,

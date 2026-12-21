@@ -55,7 +55,7 @@ fun <T : Media> MediaPreviewComponent(
     swipeToDismissEnabled: Boolean = true,
     rotationDisabled: Boolean,
     onImageRotated: (newRotation: Int) -> Unit,
-    offset: IntOffset,
+    offset: () -> IntOffset,
     isPanorama: Boolean = false,
     isPhotosphere: Boolean = false,
     isMotionPhoto: Boolean = false,
@@ -82,7 +82,7 @@ fun <T : Media> MediaPreviewComponent(
     // during the animation but a heavy per-frame RenderEffect pass.
     renderBackground: Boolean = true,
     // Dismiss-drag fade for the blurred backdrop — tracks the gesture instantly.
-    backdropGestureAlpha: Float = 1f,
+    backdropGestureAlpha: () -> Float = { 1f },
     videoController: @Composable (ExoPlayer, MutableState<Boolean>, MutableLongState, Long, Int, Float, VideoControllerState) -> Unit,
 ) {
     // "Animate media items" off — media surfaces appear/disappear instantly.
@@ -113,7 +113,7 @@ fun <T : Media> MediaPreviewComponent(
                     .fillMaxSize()
                     .then(modifier)
                     .then(containerModifier)
-                    .offset { offset },
+                    .offset { offset() },
             ) {
                 AnimatedVisibility(
                     modifier = Modifier.fillMaxSize(),

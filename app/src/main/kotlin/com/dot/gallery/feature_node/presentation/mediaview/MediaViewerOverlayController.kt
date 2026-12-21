@@ -102,7 +102,7 @@ class ViewerDismissBridge {
 
     /** The non-interactive stand-in the host draws while the overlay exits — stamped every
      * composition by the live viewer so it is current at the moment the exit starts. */
-    var exitVisual by mutableStateOf<ViewerExitVisual?>(null)
+    var exitVisual by mutableStateOf<(() -> ViewerExitVisual)?>(null)
         internal set
 }
 

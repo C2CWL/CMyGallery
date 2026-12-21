@@ -2,11 +2,12 @@ package com.dot.gallery.feature_node.presentation.mediaview
 
 import androidx.activity.BackEventCompat
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +19,8 @@ import androidx.compose.ui.util.lerp
 import com.dot.gallery.feature_node.domain.model.Media
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -26,8 +29,15 @@ import kotlinx.coroutines.withTimeoutOrNull
 private const val DISMISS_THRESHOLD_FRACTION = 0.12f
 private const val DISMISS_FADE_DISTANCE_FRACTION = 0.35f
 private const val BACKDROP_FADE_SPEED = 2.5f
-private const val FLIGHT_DURATION_MS = 260
-private const val BACK_FLIGHT_FINISH_MS = 140
+private const val ENTER_DURATION_MS = 300
+private const val RETURN_DURATION_MS = 260
+private val FlightEasing = CubicBezierEasing(0.22f, 0.08f, 0.20f, 1f)
+
+// A button back has the whole distance left; a nearly completed swipe needs only a short tail.
+internal fun viewerSettleDuration(distance: Float): Int {
+    val remaining = distance.coerceIn(0f, 1f)
+    return if (remaining == 0f) 0 else (RETURN_DURATION_MS * remaining).toInt().coerceAtLeast(80)
+}
 
 internal fun viewerDismissProgress(offsetY: Float, height: Int): Float {
     if (height <= 0) return 0f
@@ -119,8 +129,9 @@ internal class ViewerDismissState(
             backProgress,
         )).coerceIn(0f, 1f)
 
-    val isActive: Boolean
-        get() = gestureActive || committed || backActive || offsetY > 0f
+    val isActive by derivedStateOf {
+        gestureActive || committed || backActive || offsetY > 0f
+    }
 
     /** True once a committed dismiss has handed the visual to the return flight. */
     val isCommitted: Boolean
@@ -179,7 +190,7 @@ internal class ViewerDismissState(
         try {
             progress.animateTo(
                 targetValue = 1f,
-                animationSpec = tween(FLIGHT_DURATION_MS, easing = FastOutSlowInEasing),
+                animationSpec = tween(ENTER_DURATION_MS, easing = FlightEasing),
             ) {
                 b.flight?.let { f ->
                     // The flight slot may have been taken over (e.g. a predictive-back
@@ -265,14 +276,14 @@ internal class ViewerDismissState(
             launch {
                 dragAnimation.animateTo(
                     targetValue = heightPx * DISMISS_FADE_DISTANCE_FRACTION,
-                    animationSpec = tween(FLIGHT_DURATION_MS),
+                    animationSpec = tween(RETURN_DURATION_MS, easing = FlightEasing),
                 )
             }
             val progress = Animatable(0f)
             try {
                 progress.animateTo(
                     targetValue = 1f,
-                    animationSpec = tween(FLIGHT_DURATION_MS, easing = FastOutSlowInEasing),
+                    animationSpec = tween(RETURN_DURATION_MS, easing = FlightEasing),
                 ) {
                     b.flight?.let { f ->
                         f.bounds = Rect(
@@ -360,38 +371,40 @@ internal class ViewerDismissState(
             right = lerp(right, other.right, t),
             bottom = lerp(bottom, other.bottom, t),
         )
+        fun updateFlight(progress: Float) {
+            backProgress = progress
+            b.flight?.let { flight ->
+                flight.bounds = full.lerpTo(target, progress)
+                flight.progress = progress
+            }
+        }
+
+        suspend fun settle(destination: Float) {
+            val duration = viewerSettleDuration(kotlin.math.abs(destination - backProgress))
+            if (duration == 0) return
+            Animatable(backProgress).animateTo(
+                targetValue = destination,
+                animationSpec = tween(duration, easing = FlightEasing),
+            ) { updateFlight(value) }
+        }
+
         try {
-            events.collect { event ->
-                backProgress = event.progress
-                b.flight?.let { f ->
-                    f.bounds = full.lerpTo(target, event.progress)
-                    f.progress = event.progress
-                }
-            }
-            // Completed: finish the last stretch of the morph, then hand off to the exit.
+            events.collect { updateFlight(it.progress) }
             committed = true
-            backProgress = 1f
-            val progress = Animatable(b.flight?.progress ?: 1f)
-            try {
-                progress.animateTo(
-                    targetValue = 1f,
-                    animationSpec = tween(BACK_FLIGHT_FINISH_MS, easing = FastOutSlowInEasing),
-                ) {
-                    b.flight?.let { f ->
-                        f.bounds = full.lerpTo(target, value)
-                        f.progress = value
-                    }
-                }
-            } finally {
-                b.flight = null
-            }
+            settle(1f)
+            b.flight = null
             onDismiss()
         } catch (e: CancellationException) {
-            b.flight = null
-            b.suppressedElementKey = null
-            hiddenElementKey = null
-            backProgress = 0f
-            backActive = false
+            try {
+                // Gesture cancellation closes the event flow. Never delay teardown of the viewer.
+                if (!committed && currentCoroutineContext().isActive) settle(0f)
+            } finally {
+                b.flight = null
+                b.suppressedElementKey = null
+                hiddenElementKey = null
+                backProgress = 0f
+                backActive = false
+            }
             throw e
         }
         backActive = false
