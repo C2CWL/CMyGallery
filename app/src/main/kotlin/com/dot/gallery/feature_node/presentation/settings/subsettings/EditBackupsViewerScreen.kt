@@ -397,7 +397,7 @@ fun EditBackupsViewerScreen(
                                         (activity as ComponentActivity).onBackPressedDispatcher.onBackPressed()
                                     }.getOrElse { eventHandler.navigateUpAction() }
                                 },
-                                offset = offset,
+                                offset = { offset },
                                 isPanorama = false,
                                 isPhotosphere = false,
                                 isMotionPhoto = false,
