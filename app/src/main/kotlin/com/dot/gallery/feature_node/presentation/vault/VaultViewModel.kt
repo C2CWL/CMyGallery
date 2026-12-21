@@ -281,26 +281,40 @@ open class VaultViewModel @Inject constructor(
     }
 
     fun restoreMedia(vault: Vault, media: UriMedia, onSuccess: () -> Unit) {
-        val id = workManager.enqueueVaultOperationWithId(
-            operation = VaultOperationWorker.OP_DECRYPT,
-            media = listOf(media.uri),
-            vault = vault,
-            uniqueKey = "restore_${vault.uuid}_${media.id}_${System.currentTimeMillis()}"
-        )
+        restoreSelection(vault, listOf(media), onSuccess)
+    }
+
+    fun restoreSelection(vault: Vault, selection: List<UriMedia>, onSuccess: () -> Unit = {}) {
+        if (selection.isEmpty()) return
         viewModelScope.launch(Dispatchers.IO) {
-            val info = workManager.getWorkInfoByIdFlow(id)
-                .filter { it?.state?.isFinished == true }
-                .first()
-            if (info?.state == WorkInfo.State.SUCCEEDED) {
-                val restoredPath = if (media.mimeType.startsWith("video"))
-                    Environment.DIRECTORY_MOVIES + "/Restored"
-                else
-                    Environment.DIRECTORY_PICTURES + "/Restored"
-                _userMessage.emit(
-                    appContext.getString(R.string.vault_restored_to, 1, restoredPath)
+            val ids = selection.map { it.id }.distinct()
+            var restored = 0
+            var lowSpace = false
+            // Keep WorkManager input below 10 KiB and wait before submitting the next batch.
+            for (chunk in ids.chunked(300)) {
+                val id = workManager.enqueueVaultOperationWithId(
+                    operation = VaultOperationWorker.OP_DECRYPT,
+                    media = emptyList(),
+                    vault = vault,
+                    restoreIds = chunk.toLongArray()
                 )
-                withContext(Dispatchers.Main) { onSuccess() }
+                val info = workManager.getWorkInfoByIdFlow(id)
+                    .filter { it?.state?.isFinished == true }.first() ?: break
+                if (info.state != WorkInfo.State.SUCCEEDED) break
+                restored += info.outputData.getInt(VaultOperationWorker.KEY_SUCCEEDED_COUNT, 0)
+                lowSpace = info.outputData.getBoolean(VaultOperationWorker.KEY_OUT_OF_STORAGE, false)
+                if (lowSpace) break
             }
+            val message = if (ids.size == 1 && restored == 1) {
+                val directory = if (selection.first().mimeType.startsWith("video"))
+                    Environment.DIRECTORY_MOVIES else Environment.DIRECTORY_PICTURES
+                appContext.getString(R.string.vault_restored_to, 1, "$directory/Restored")
+            } else {
+                val text = if (lowSpace) R.string.vault_restore_space else R.string.vault_restore_summary
+                appContext.getString(text, restored, ids.size - restored)
+            }
+            _userMessage.emit(message)
+            if (restored == ids.size) withContext(Dispatchers.Main) { onSuccess() }
         }
     }
 
@@ -334,7 +348,7 @@ open class VaultViewModel @Inject constructor(
 
     fun restoreVault(vault: Vault) {
         viewModelScope.launch(Dispatchers.IO) {
-            repository.restoreVault(vault)
+            restoreSelection(vault, repository.getEncryptedMedia(vault).first().data.orEmpty())
         }
     }
 

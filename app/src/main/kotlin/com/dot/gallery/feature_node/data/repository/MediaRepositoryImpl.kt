@@ -118,6 +118,8 @@ import com.dot.gallery.feature_node.domain.repository.CaptureDateEditCapability
 import com.dot.gallery.feature_node.domain.repository.CaptureDateEditResult
 import com.dot.gallery.feature_node.domain.repository.MediaMutationResult
 import com.dot.gallery.feature_node.domain.repository.MediaRepository
+import com.dot.gallery.feature_node.domain.repository.VaultRestoreResult
+import com.dot.gallery.feature_node.domain.repository.canRestoreVaultItem
 import com.dot.gallery.feature_node.domain.util.MediaOrder
 import com.dot.gallery.feature_node.domain.util.OrderType
 import com.dot.gallery.feature_node.domain.util.asUriMedia
@@ -1204,12 +1206,18 @@ class MediaRepositoryImpl(
             }
         }
 
-    override suspend fun <T : Media> restoreMedia(vault: Vault, media: T): Boolean =
+    override suspend fun <T : Media> restoreMedia(vault: Vault, media: T): VaultRestoreResult =
         withContext(Dispatchers.IO) {
             with(keychainHolder) {
-                checkVaultFolder(vault)
                 return@withContext try {
+                    checkVaultFolder(vault)
                     val encFile = vault.mediaFile(media.id)
+                    val required = encFile.length()
+                    if (required <= 0) return@withContext VaultRestoreResult.FAILED
+                    val destination = Environment.getExternalStorageDirectory()
+                    if (!canRestoreVaultItem(destination.usableSpace, required)) {
+                        return@withContext VaultRestoreResult.OUT_OF_STORAGE
+                    }
                     val restored: Boolean
                     if (isPortableFile(encFile)) {
                         // Portable format: stream-decrypt directly to MediaStore
@@ -1272,10 +1280,18 @@ class MediaRepositoryImpl(
                         database.getVaultDao()
                             .deleteMediaFromVault(vault.uuid, media.id)
                     }
-                    restored && deleted
+                    when {
+                        deleted -> VaultRestoreResult.RESTORED
+                        !canRestoreVaultItem(destination.usableSpace, required) -> VaultRestoreResult.OUT_OF_STORAGE
+                        else -> VaultRestoreResult.FAILED
+                    }
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: android.database.sqlite.SQLiteFullException) {
+                    VaultRestoreResult.OUT_OF_STORAGE
                 } catch (e: Exception) {
                     printError(TAG, "Failed to restore file: ${media.label}", e)
-                    false
+                    VaultRestoreResult.FAILED
                 }
             }
         }
@@ -1496,13 +1512,6 @@ class MediaRepositoryImpl(
 
             printInfo("Vault Migration finished")
         }*/
-    }
-
-    override suspend fun restoreVault(vault: Vault) {
-        val media = database.getVaultDao().getMediaFromVault(vault.uuid).firstOrNull()
-        media?.forEach {
-            restoreMedia(vault, it)
-        }
     }
 
     override fun getTimelineSettings(): Flow<TimelineSettings?> =

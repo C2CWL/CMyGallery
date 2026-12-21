@@ -246,7 +246,7 @@ interface MediaRepository {
 
     suspend fun <T: Media> addMedia(vault: Vault, media: T): Boolean
 
-    suspend fun <T: Media> restoreMedia(vault: Vault, media: T): Boolean
+    suspend fun <T: Media> restoreMedia(vault: Vault, media: T): VaultRestoreResult
 
     suspend fun <T: Media> transferMedia(sourceVault: Vault, targetVault: Vault, media: T, copy: Boolean): Boolean
 
@@ -272,8 +272,6 @@ interface MediaRepository {
     ): Boolean
 
     suspend fun migrateVault()
-
-    suspend fun restoreVault(vault: Vault)
 
     fun getTimelineSettings(): Flow<TimelineSettings?>
 
