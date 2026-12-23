@@ -7,7 +7,10 @@ package com.dot.gallery.feature_node.presentation.settings
 
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Backup
@@ -22,7 +25,7 @@ import androidx.compose.material.icons.outlined.Cloud
 import androidx.compose.material.icons.outlined.Shield
 import androidx.compose.material.icons.outlined.SettingsSuggest
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalResources
@@ -49,7 +54,6 @@ import com.dot.gallery.core.navigate
 import com.dot.gallery.core.presentation.components.AppSearchField
 import com.dot.gallery.feature_node.presentation.help.data.SettingsSearchRegistry
 import com.dot.gallery.feature_node.presentation.settings.components.BaseSettingsScreen
-import com.dot.gallery.feature_node.presentation.settings.components.CustomCircleIcon
 import com.dot.gallery.feature_node.presentation.settings.components.SettingsAppHeader
 import com.dot.gallery.feature_node.presentation.settings.components.SettingsAppHeaderCompact
 import com.dot.gallery.feature_node.presentation.settings.components.SettingsItem
@@ -66,7 +70,6 @@ fun SettingsScreen() {
         val appearancePref = rememberPreference(
             icon = Icons.Outlined.Palette,
             title = stringResource(R.string.settings_appearance),
-            summary = stringResource(R.string.settings_appearance_summary),
             onClick = {
                 eventHandler.navigate(Screen.ColorPaletteScreen())
             },
@@ -75,7 +78,6 @@ fun SettingsScreen() {
         val timelineAlbumsPref = rememberPreference(
             icon = Icons.Outlined.GridView,
             title = stringResource(R.string.settings_timeline_albums),
-            summary = stringResource(R.string.settings_timeline_albums_summary),
             onClick = {
                 eventHandler.navigate(Screen.SettingsTimelineAlbumsScreen())
             },
@@ -84,25 +86,22 @@ fun SettingsScreen() {
         val mediaViewerPref = rememberPreference(
             icon = Icons.Outlined.Fullscreen,
             title = stringResource(R.string.settings_media_viewer),
-            summary = stringResource(R.string.settings_media_viewer_summary),
             onClick = {
                 eventHandler.navigate(Screen.SettingsMediaViewerScreen())
             },
-            screenPosition = Position.Middle
+            screenPosition = Position.Bottom
         )
         val navigationPref = rememberPreference(
             icon = Icons.Outlined.Explore,
             title = stringResource(R.string.settings_navigation),
-            summary = stringResource(R.string.settings_navigation_summary),
             onClick = {
                 eventHandler.navigate(Screen.SettingsNavigationScreen())
             },
-            screenPosition = Position.Middle
+            screenPosition = Position.Top
         )
         val generalPref = rememberPreference(
             icon = Icons.Outlined.Dashboard,
             title = stringResource(R.string.settings_general),
-            summary = stringResource(R.string.settings_general_summary),
             onClick = {
                 eventHandler.navigate(Screen.SettingsGeneralScreen())
             },
@@ -111,26 +110,23 @@ fun SettingsScreen() {
         val securityPref = rememberPreference(
             icon = Icons.Outlined.Shield,
             title = stringResource(R.string.settings_security),
-            summary = stringResource(R.string.settings_security_summary),
             onClick = {
                 eventHandler.navigate(Screen.SettingsSecurityScreen())
             },
-            screenPosition = Position.Middle
+            screenPosition = Position.Bottom
         )
         val backupPref = rememberPreference(
             icon = Icons.Outlined.Backup,
             title = stringResource(R.string.settings_backup),
-            summary = stringResource(R.string.settings_backup_summary),
             onClick = {
                 eventHandler.navigate(Screen.SettingsBackupScreen())
             },
-            screenPosition = Position.Middle
+            screenPosition = Position.Top
         )
         val hasCloudProviders = remember { ProviderType.hasAnyRemoteProvider() }
         val cloudPref = if (hasCloudProviders) rememberPreference(
             icon = Icons.Outlined.Cloud,
             title = stringResource(R.string.settings_cloud_accounts),
-            summary = stringResource(R.string.settings_cloud_accounts_summary),
             onClick = {
                 eventHandler.navigate(Screen.CloudAccountsScreen())
             },
@@ -139,25 +135,22 @@ fun SettingsScreen() {
         val smartPref = rememberPreference(
             icon = Icons.Outlined.SettingsSuggest,
             title = stringResource(R.string.ai_category),
-            summary = stringResource(R.string.ai_category_summary),
             onClick = {
                 eventHandler.navigate(Screen.SettingsSmartFeaturesScreen())
             },
-            screenPosition = Position.Middle
+            screenPosition = Position.Bottom
         )
         val helpPref = rememberPreference(
             icon = Icons.AutoMirrored.Outlined.HelpOutline,
             title = stringResource(R.string.help_title),
-            summary = stringResource(R.string.help_summary),
             onClick = {
                 eventHandler.navigate(Screen.HelpScreen())
             },
-            screenPosition = if (developerMode) Position.Middle else Position.Bottom
+            screenPosition = if (developerMode) Position.Top else Position.Alone
         )
         val developerPref = if (developerMode) rememberPreference(
             icon = Icons.Outlined.BugReport,
             title = stringResource(R.string.dev_menu_title),
-            summary = stringResource(R.string.dev_menu_summary),
             onClick = {
                 eventHandler.navigate(Screen.DeveloperScreen())
             },
@@ -179,44 +172,6 @@ fun SettingsScreen() {
         }
     }
 
-    val primaryColor = MaterialTheme.colorScheme.primary
-    val secondaryColor = MaterialTheme.colorScheme.secondary
-    val tertiaryColor = MaterialTheme.colorScheme.tertiary
-    val errorColor = MaterialTheme.colorScheme.error
-    val primaryContainerColor = MaterialTheme.colorScheme.primaryContainer
-    val tertiaryContainerColor = MaterialTheme.colorScheme.tertiaryContainer
-    val surfaceVariantColor = MaterialTheme.colorScheme.surfaceVariant
-    val secondaryContainerColor = MaterialTheme.colorScheme.secondaryContainer
-    val inversePrimaryColor = MaterialTheme.colorScheme.inversePrimary
-    val backgroundColors = remember(
-        primaryColor, secondaryColor, tertiaryColor,
-        errorColor, primaryContainerColor, secondaryContainerColor, tertiaryContainerColor, surfaceVariantColor,
-        inversePrimaryColor
-    ) {
-        listOf(
-            primaryColor, secondaryColor, inversePrimaryColor, tertiaryColor,
-            errorColor, primaryContainerColor, secondaryContainerColor, tertiaryContainerColor, surfaceVariantColor
-        )
-    }
-    val onPrimaryColor = MaterialTheme.colorScheme.onPrimary
-    val onSecondaryColor = MaterialTheme.colorScheme.onSecondary
-    val onTertiaryColor = MaterialTheme.colorScheme.onTertiary
-    val onErrorColor = MaterialTheme.colorScheme.onError
-    val onPrimaryContainerColor = MaterialTheme.colorScheme.onPrimaryContainer
-    val onSecondaryContainerColor = MaterialTheme.colorScheme.onSecondaryContainer
-    val onTertiaryContainerColor = MaterialTheme.colorScheme.onTertiaryContainer
-    val onSurfaceVariantColor = MaterialTheme.colorScheme.onSurfaceVariant
-    val onSurfaceColor = MaterialTheme.colorScheme.onSurface
-    val onBackgroundColors = remember(
-        onPrimaryColor, onSecondaryColor, onTertiaryColor,
-        onErrorColor, onPrimaryContainerColor, onSecondaryContainerColor, onTertiaryContainerColor, onSurfaceVariantColor,
-        onSurfaceColor
-    ) {
-        listOf(
-            onPrimaryColor, onSecondaryColor, onSurfaceColor, onTertiaryColor,
-            onErrorColor, onPrimaryContainerColor, onSecondaryContainerColor, onTertiaryContainerColor, onSurfaceVariantColor
-        )
-    }
     var bannerDismissed by Settings.Misc.rememberHeaderBannerDismissed()
     var developerMode by Settings.Misc.rememberDeveloperMode()
     val context = LocalContext.current
@@ -300,20 +255,34 @@ fun SettingsScreen() {
             }
         } else null,
         settingsList = if (isSearching) searchSettings else rememberDashboardSettings(developerMode),
-        settingsBuilder = { setting, index, modifier ->
+        settingsBuilder = { setting, _, modifier ->
             SettingsItem(
                 item = setting,
                 modifier = modifier,
-                customIcon = { icon, iconUri, iconRes ->
-                    CustomCircleIcon(
-                        iconVector = icon,
-                        iconUri = iconUri,
-                        iconRes = iconRes,
-                        containerColor = backgroundColors[index % backgroundColors.size],
-                        contentColor = onBackgroundColors[index % onBackgroundColors.size]
-                    )
+                customIcon = { icon, _, _ ->
+                    if (icon != null) DashboardBadge(icon)
                 }
             )
         }
+    )
+}
+
+@Composable
+private fun DashboardBadge(icon: ImageVector) {
+    val background = when (icon) {
+        Icons.Outlined.Palette -> Color(0xFFD4417F)
+        Icons.Outlined.GridView, Icons.Outlined.Backup -> Color(0xFF346FE2)
+        Icons.Outlined.Fullscreen, Icons.Outlined.SettingsSuggest -> Color(0xFF7952D9)
+        Icons.Outlined.Explore, Icons.Outlined.Cloud -> Color(0xFF00877E)
+        Icons.Outlined.Dashboard -> Color(0xFFCC7017)
+        Icons.Outlined.Shield -> Color(0xFF299348)
+        Icons.Outlined.BugReport -> Color(0xFFCE453E)
+        else -> Color(0xFF586780)
+    }
+    Icon(
+        imageVector = icon,
+        contentDescription = null,
+        tint = Color.White,
+        modifier = Modifier.size(28.dp).background(background, RoundedCornerShape(8.dp)).padding(4.dp)
     )
 }
